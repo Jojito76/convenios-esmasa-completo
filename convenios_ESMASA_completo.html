@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convenios Colectivos ESMASA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;600&display=swap');
+
+  :root {
+    --navy: #1a3558;
+    --navy-dark: #0f2239;
+    --gold: #b8972a;
+    --gold-light: #e8d48a;
+    --paper: #f9f7f2;
+    --paper-dark: #f0ece2;
+    --ink: #1e1e1e;
+    --ink-light: #4a4a4a;
+    --border: #c8bfa8;
+    --green: #2a6b3f;
+    --green-dark: #1a4828;
+    --green-light: #7fc99a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'EB Garamond', Georgia, serif; background: #e8e4dc; color: var(--ink); font-size: 15px; line-height: 1.75; }
+
+  /* ===== TOOLBAR ===== */
+  #toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: var(--navy-dark); border-bottom: 3px solid var(--gold);
+    padding: 0; display: flex; flex-direction: column;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.35);
+  }
+
+  /* Convention Tabs */
+  #conv-tabs {
+    display: flex; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .conv-tab {
+    padding: 8px 20px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    cursor: pointer; border: none; background: transparent;
+    color: rgba(255,255,255,0.5); transition: all 0.2s;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+  }
+  .conv-tab:hover { color: rgba(255,255,255,0.8); }
+  .conv-tab.active-rsu { color: var(--gold-light); border-bottom-color: var(--gold); background: rgba(184,151,42,0.12); }
+  .conv-tab.active-unico { color: var(--green-light); border-bottom-color: var(--green-light); background: rgba(42,107,63,0.15); }
+  .conv-tab-label { display: flex; align-items: center; gap: 7px; }
+  .conv-badge {
+    font-size: 9px; padding: 1px 5px; border-radius: 3px;
+    background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.6);
+    letter-spacing: 0.04em;
+  }
+
+  /* Tools row */
+  #tools-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 14px; flex-wrap: wrap;
+  }
+  .tb-sep { width: 1px; height: 26px; background: rgba(255,255,255,0.2); flex-shrink: 0; }
+  #search-input {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 4px; color: #fff; font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px; padding: 4px 9px; width: 190px; outline: none;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  #search-input::placeholder { color: rgba(255,255,255,0.4); }
+  #search-input:focus { background: rgba(255,255,255,0.2); border-color: var(--gold); }
+  #search-count { font-family: 'Source Sans 3', sans-serif; font-size: 11px; color: rgba(255,255,255,0.6); white-space: nowrap; min-width: 52px; }
+  .tb-btn {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 4px; color: #fff; font-size: 12px; padding: 4px 8px;
+    cursor: pointer; font-family: 'Source Sans 3', sans-serif;
+    transition: background 0.15s; white-space: nowrap;
+  }
+  .tb-btn:hover { background: rgba(255,255,255,0.22); }
+  .tb-btn.active { background: var(--gold); color: var(--navy-dark); border-color: var(--gold); font-weight: 600; }
+  .tb-btn-danger { background: rgba(229,57,53,0.22); border-color: rgba(229,57,53,0.5); }
+  .tb-btn-danger:hover { background: rgba(229,57,53,0.4); }
+  .color-dot { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: border-color 0.15s, transform 0.15s; flex-shrink: 0; }
+  .color-dot:hover { transform: scale(1.2); }
+  .color-dot.selected { border-color: #fff; transform: scale(1.15); }
+  .dot-yellow { background: #FFE53B; }
+  .dot-green  { background: #69F0AE; }
+  .dot-pink   { background: #FF80AB; }
+  .dot-blue   { background: #64B5F6; }
+  #toc-toggle { margin-left: auto; }
+
+  /* ===== TOC PANEL ===== */
+  #toc-panel {
+    position: fixed; top: 82px; right: 0;
+    width: 280px; height: calc(100vh - 82px);
+    background: var(--navy); border-left: 1px solid rgba(255,255,255,0.1);
+    overflow-y: auto; z-index: 900;
+    transform: translateX(100%); transition: transform 0.3s ease; padding: 14px 0;
+  }
+  #toc-panel.open { transform: translateX(0); }
+  .toc-conv { display: none; }
+  .toc-conv.active { display: block; }
+  #toc-panel h3 { font-family: 'Source Sans 3', sans-serif; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-light); padding: 0 14px 8px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 6px; }
+  #toc-panel h3.green { color: var(--green-light); }
+  .toc-item { display: block; padding: 4px 14px; font-family: 'Source Sans 3', sans-serif; font-size: 12px; color: rgba(255,255,255,0.68); text-decoration: none; transition: color 0.15s, background 0.15s; border-left: 3px solid transparent; }
+  .toc-item:hover { color: #fff; background: rgba(255,255,255,0.06); border-left-color: var(--gold); }
+  .toc-item.section { font-weight: 600; color: var(--gold-light); margin-top: 7px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .toc-item.section.green { color: var(--green-light); }
+
+  /* ===== MAIN ===== */
+  #main { max-width: 880px; margin: 88px auto 60px; background: var(--paper); box-shadow: 0 8px 40px rgba(0,0,0,0.22); }
+
+  .conv-doc { display: none; }
+  .conv-doc.active { display: block; }
+
+  /* Cover RSU */
+  .cover-rsu { background: var(--navy); padding: 50px 60px 44px; border-bottom: 6px solid var(--gold); text-align: center; position: relative; overflow: hidden; }
+  .cover-rsu::before { content: ''; position: absolute; top:0;left:0;right:0;bottom:0; background: repeating-linear-gradient(-45deg,transparent,transparent 20px,rgba(255,255,255,0.015) 20px,rgba(255,255,255,0.015) 21px); }
+  /* Cover Único */
+  .cover-unico { background: var(--green-dark); padding: 50px 60px 44px; border-bottom: 6px solid var(--green-light); text-align: center; position: relative; overflow: hidden; }
+  .cover-unico::before { content: ''; position: absolute; top:0;left:0;right:0;bottom:0; background: repeating-linear-gradient(45deg,transparent,transparent 20px,rgba(255,255,255,0.02) 20px,rgba(255,255,255,0.02) 21px); }
+
+  .escudo { width: 65px; height: 65px; border-radius: 50%; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; font-size: 26px; position: relative; }
+  .escudo-rsu { background: rgba(255,255,255,0.08); border: 2px solid var(--gold); }
+  .escudo-unico { background: rgba(255,255,255,0.08); border: 2px solid var(--green-light); }
+  .sup-title { font-family: 'Source Sans 3', sans-serif; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 12px; position: relative; }
+  .sup-title-rsu { color: var(--gold-light); }
+  .sup-title-unico { color: var(--green-light); }
+  .cover h1 { font-family: 'EB Garamond', serif; font-size: 24px; font-weight: 700; color: #fff; line-height: 1.3; margin-bottom: 5px; position: relative; }
+  .cover .subtitle { font-family: 'EB Garamond', serif; font-style: italic; font-size: 16px; color: rgba(255,255,255,0.7); margin-bottom: 24px; position: relative; }
+  .meta-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 20px; position: relative; }
+  .meta-item label { display: block; font-family: 'Source Sans 3', sans-serif; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 3px; }
+  .meta-item-rsu label { color: var(--gold-light); }
+  .meta-item-unico label { color: var(--green-light); }
+  .meta-item span { font-family: 'Source Sans 3', sans-serif; font-size: 12px; color: rgba(255,255,255,0.82); }
+
+  /* Resolution banner */
+  .resolution-banner { background: var(--paper-dark); padding: 14px 38px; font-size: 13px; color: var(--ink-light); font-style: italic; }
+  .resolution-banner.rsu { border-left: 5px solid var(--gold); }
+  .resolution-banner.unico { border-left: 5px solid var(--green-light); }
+
+  /* Body */
+  .doc-body { padding: 40px 60px 56px; }
+  .chapter-title { font-family: 'Source Sans 3', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; border-bottom: 1px solid; padding-bottom: 5px; margin: 40px 0 22px; }
+  .chapter-title.rsu { color: var(--gold); border-color: var(--gold-light); }
+  .chapter-title.unico { color: var(--green); border-color: var(--green-light); }
+
+  .article { margin-bottom: 26px; scroll-margin-top: 92px; }
+  .article-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 7px; }
+  .art-num { font-family: 'Source Sans 3', sans-serif; font-size: 9.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 3px; padding: 2px 6px; white-space: nowrap; }
+  .art-num.rsu { color: var(--gold); background: rgba(184,151,42,0.1); border: 1px solid var(--gold-light); }
+  .art-num.unico { color: var(--green); background: rgba(42,107,63,0.08); border: 1px solid var(--green-light); }
+  .art-title { font-family: 'EB Garamond', serif; font-size: 17px; font-weight: 600; line-height: 1.3; }
+  .art-title.rsu { color: var(--navy); }
+  .art-title.unico { color: var(--green-dark); }
+  .article p { margin-bottom: 8px; text-align: justify; hyphens: auto; }
+  .article ul, .article ol { margin: 7px 0 9px 22px; }
+  .article li { margin-bottom: 4px; }
+  .sub-heading { font-family: 'Source Sans 3', sans-serif; font-size: 11.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; margin: 12px 0 5px; }
+  .sub-heading.rsu { color: var(--navy); }
+  .sub-heading.unico { color: var(--green-dark); }
+
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 16px; }
+  .data-table th { color: #fff; font-family: 'Source Sans 3', sans-serif; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 7px 11px; text-align: left; }
+  .data-table th.rsu { background: var(--navy); }
+  .data-table th.unico { background: var(--green-dark); }
+  .data-table td { padding: 6px 11px; border-bottom: 1px solid var(--border); }
+  .data-table tr:nth-child(even) td { background: var(--paper-dark); }
+
+  .signatures { margin-top: 40px; padding-top: 20px; border-top-width: 2px; border-top-style: solid; font-size: 13px; color: var(--ink-light); font-style: italic; }
+  .signatures.rsu { border-top-color: var(--navy); }
+  .signatures.unico { border-top-color: var(--green-dark); }
+  .signatures strong { font-style: normal; color: var(--ink); }
+
+  .doc-footer { color: rgba(255,255,255,0.5); text-align: center; padding: 12px; font-family: 'Source Sans 3', sans-serif; font-size: 11px; letter-spacing: 0.05em; border-top-width: 3px; border-top-style: solid; }
+  .doc-footer.rsu { background: var(--navy-dark); border-top-color: var(--gold); }
+  .doc-footer.unico { background: var(--green-dark); border-top-color: var(--green-light); }
+
+  /* Highlights */
+  mark.search-hl { background: rgba(255,193,7,0.7); color: inherit; border-radius: 2px; padding: 0 1px; }
+  mark.search-active { background: rgba(255,87,34,0.75); color: #fff; border-radius: 2px; padding: 0 1px; }
+  .hl-yellow { background: rgba(255,235,59,0.55); border-radius: 2px; }
+  .hl-green  { background: rgba(105,240,174,0.5); border-radius: 2px; }
+  .hl-pink   { background: rgba(255,128,171,0.45); border-radius: 2px; }
+  .hl-blue   { background: rgba(100,181,246,0.5); border-radius: 2px; }
+  body.hl-mode { cursor: crosshair; }
+
+  @media print {
+    #toolbar, #toc-panel { display: none !important; }
+    #main { margin: 0; box-shadow: none; max-width: 100%; }
+    .cover-rsu, .cover-unico { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+  @media (max-width: 920px) {
+    .doc-body { padding: 26px 24px 44px; }
+    .cover-rsu, .cover-unico { padding: 36px 24px 32px; }
+    .meta-grid { grid-template-columns: 1fr 1fr; }
+    #search-input { width: 140px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== TOOLBAR ===== -->
+<div id="toolbar">
+  <div id="conv-tabs">
+    <button class="conv-tab active-rsu" onclick="switchConv('rsu')">
+      <span class="conv-tab-label">⚖ RSU – Recogida de Residuos <span class="conv-badge">2013</span></span>
+    </button>
+    <button class="conv-tab" onclick="switchConv('unico')">
+      <span class="conv-tab-label">🏙 Convenio Único – Todos los Servicios <span class="conv-badge">2009-2012</span></span>
+    </button>
+  </div>
+  <div id="tools-row">
+    <div style="display:flex;align-items:center;gap:6px;">
+      <input type="text" id="search-input" placeholder="🔍  Buscar…" autocomplete="off">
+      <span id="search-count"></span>
+      <button class="tb-btn" id="prev-btn" title="Anterior">↑</button>
+      <button class="tb-btn" id="next-btn" title="Siguiente">↓</button>
+      <button class="tb-btn tb-btn-danger" id="clear-search-btn">✕</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span style="font-family:'Source Sans 3',sans-serif;font-size:10px;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:.06em;">Subrayar:</span>
+      <button class="tb-btn" id="hl-mode-btn">✍ Modo</button>
+      <div class="color-dot dot-yellow selected" data-color="yellow" title="Amarillo"></div>
+      <div class="color-dot dot-green"  data-color="green"  title="Verde"></div>
+      <div class="color-dot dot-pink"   data-color="pink"   title="Rosa"></div>
+      <div class="color-dot dot-blue"   data-color="blue"   title="Azul"></div>
+      <button class="tb-btn tb-btn-danger" id="clear-hl-btn" title="Borrar subrayados">🗑</button>
+    </div>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" onclick="window.print()">🖨 PDF</button>
+    <button class="tb-btn" id="toc-toggle">☰ Índice</button>
+  </div>
+</div>
+
+<!-- ===== TOC ===== -->
+<div id="toc-panel">
+  <!-- TOC RSU -->
+  <div class="toc-conv active" id="toc-rsu">
+    <h3>Índice · Convenio RSU 2013</h3>
+    <a href="#rsu-partes" class="toc-item section">Partes del Convenio</a>
+    <a href="#rsu-art1"  class="toc-item">Art. 1 — Ámbito</a>
+    <a href="#rsu-art2"  class="toc-item">Art. 2 — Vigencia y duración</a>
+    <a href="#rsu-art3"  class="toc-item">Art. 3 — Subrogación del personal</a>
+    <a href="#rsu-art5"  class="toc-item">Art. 5 — Organización del servicio</a>
+    <a href="#rsu-art6"  class="toc-item">Art. 6 — Funciones del personal</a>
+    <a href="#rsu-art8"  class="toc-item">Art. 8 — Comisión mixta paritaria</a>
+    <a href="#rsu-art10" class="toc-item">Art. 10 — Período de prueba</a>
+    <a href="#rsu-art11" class="toc-item">Art. 11 — Formación profesional</a>
+    <a href="#rsu-art12" class="toc-item">Art. 12 — Provisión de puestos</a>
+    <a href="#rsu-art17" class="toc-item">Art. 17 — Trabajos superior categoría</a>
+    <a href="#rsu-art18" class="toc-item">Art. 18 — Jornada de trabajo</a>
+    <a href="#rsu-art19" class="toc-item">Art. 19 — Vacaciones</a>
+    <a href="#rsu-art20" class="toc-item">Art. 20 — Calendario laboral</a>
+    <a href="#rsu-art21" class="toc-item">Art. 21 — Horas extraordinarias</a>
+    <a href="#rsu-art22" class="toc-item">Art. 22 — Excedencias</a>
+    <a href="#rsu-art24" class="toc-item">Art. 24 — Licencias y permisos</a>
+    <a href="#rsu-art25" class="toc-item">Art. 25 — Seguro colectivo de vida</a>
+    <a href="#rsu-art26" class="toc-item">Art. 26 — Conceptos retributivos</a>
+    <a href="#rsu-art27" class="toc-item">Art. 27 — Pagas extraordinarias</a>
+    <a href="#rsu-art28" class="toc-item">Art. 28 — Complementos</a>
+    <a href="#rsu-art31" class="toc-item">Art. 31 — Premio a la permanencia</a>
+    <a href="#rsu-art32" class="toc-item">Art. 32 — Bajas por incapacidad</a>
+    <a href="#rsu-art33" class="toc-item">Art. 33 — Antigüedad</a>
+    <a href="#rsu-art34" class="toc-item">Art. 34 — Prendas de trabajo</a>
+    <a href="#rsu-art35" class="toc-item">Art. 35 — Revisión médica</a>
+    <a href="#rsu-art36" class="toc-item">Art. 36 — Maternidad</a>
+    <a href="#rsu-art42" class="toc-item">Art. 42 — Jubilación</a>
+    <a href="#rsu-art44" class="toc-item">Art. 44 — Garantías sindicales</a>
+    <a href="#rsu-art49" class="toc-item">Art. 49 — Nuevas tecnologías</a>
+    <a href="#rsu-da"    class="toc-item section">Disposiciones adicionales</a>
+  </div>
+  <!-- TOC Único -->
+  <div class="toc-conv" id="toc-unico">
+    <h3 class="green">Índice · Convenio Único 2009-2012</h3>
+    <a href="#u-art1"  class="toc-item">Art. 1 — Objeto</a>
+    <a href="#u-art2"  class="toc-item">Art. 2 — Legitimación</a>
+    <a href="#u-art3"  class="toc-item">Art. 3 — Ámbito del convenio</a>
+    <a href="#u-art4"  class="toc-item">Art. 4 — Vinculación a la totalidad</a>
+    <a href="#u-art5"  class="toc-item">Art. 5 — Comisión paritaria</a>
+    <a href="#u-art6"  class="toc-item">Art. 6 — Organización del trabajo</a>
+    <a href="#u-art7"  class="toc-item">Art. 7 — Adscripción personal</a>
+    <a href="#u-art8"  class="toc-item">Art. 8 — Periodo de prueba</a>
+    <a href="#u-art9"  class="toc-item">Art. 9 — Formación profesional</a>
+    <a href="#u-art10" class="toc-item">Art. 10 — Subrogación de personal</a>
+    <a href="#u-art11" class="toc-item">Art. 11 — Absorción y compensación</a>
+    <a href="#u-art13" class="toc-item">Art. 13 — Solución extrajudicial</a>
+    <a href="#u-art14" class="toc-item">Art. 14 — Categorías profesionales</a>
+    <a href="#u-art15" class="toc-item">Art. 15 — Ingresos</a>
+    <a href="#u-art16" class="toc-item">Art. 16 — Provisión de puestos</a>
+    <a href="#u-art18" class="toc-item">Art. 18 — Promoción interna</a>
+    <a href="#u-art19" class="toc-item">Art. 19 — Contratación externa</a>
+    <a href="#u-art20" class="toc-item">Art. 20 — Tribunales de selección</a>
+    <a href="#u-art22" class="toc-item">Art. 22 — Organización y dirección</a>
+    <a href="#u-art23" class="toc-item">Art. 23 — Modificaciones condiciones</a>
+    <a href="#u-art24" class="toc-item">Art. 24 — Trabajos superior categoría</a>
+    <a href="#u-art25" class="toc-item">Art. 25 — Jornada de trabajo</a>
+    <a href="#u-art26" class="toc-item">Art. 26 — Vacaciones</a>
+    <a href="#u-art27" class="toc-item">Art. 27 — Calendario laboral</a>
+    <a href="#u-art28" class="toc-item">Art. 28 — Horas extraordinarias</a>
+    <a href="#u-art29" class="toc-item">Art. 29 — Excedencias</a>
+    <a href="#u-art30" class="toc-item">Art. 30 — Conductores</a>
+    <a href="#u-art31" class="toc-item">Art. 31 — Licencias y permisos</a>
+    <a href="#u-art32" class="toc-item">Art. 32 — Seguro colectivo de vida</a>
+    <a href="#u-art33" class="toc-item">Art. 33 — Conceptos retributivos</a>
+    <a href="#u-art34" class="toc-item">Art. 34 — Pagas extraordinarias</a>
+    <a href="#u-art35" class="toc-item">Art. 35 — Complementos</a>
+    <a href="#u-art36" class="toc-item">Art. 36 — Anticipos quincenales</a>
+    <a href="#u-art37" class="toc-item">Art. 37 — Préstamos</a>
+    <a href="#u-art38" class="toc-item">Art. 38 — Fondo social</a>
+    <a href="#u-art39" class="toc-item">Art. 39 — Premio a la permanencia</a>
+    <a href="#u-art40" class="toc-item">Art. 40 — Bajas incapacidad temporal</a>
+    <a href="#u-art41" class="toc-item">Art. 41 — Antigüedad</a>
+    <a href="#u-art42" class="toc-item">Art. 42 — Prendas de trabajo</a>
+    <a href="#u-art43" class="toc-item">Art. 43 — Revisión médica</a>
+    <a href="#u-art44" class="toc-item">Art. 44 — Jubilación</a>
+    <a href="#u-art46" class="toc-item">Art. 46 — Jubilación anticipada parcial</a>
+    <a href="#u-art47" class="toc-item">Art. 47 — Maternidad</a>
+    <a href="#u-art48" class="toc-item">Art. 48 — Sanciones y despidos</a>
+    <a href="#u-art49" class="toc-item">Art. 49 — Trabajadores tiempo parcial</a>
+    <a href="#u-art50" class="toc-item">Art. 50 — Garantías sindicales</a>
+    <a href="#u-art53" class="toc-item">Art. 53 — Comité de empresa</a>
+    <a href="#u-art54" class="toc-item">Art. 54 — Seguridad y salud</a>
+    <a href="#u-art59" class="toc-item">Art. 59 — Nuevas tecnologías</a>
+    <a href="#u-da"    class="toc-item section green">Disposiciones adicionales</a>
+    <a href="#u-dt"    class="toc-item section green">Disposiciones transitorias</a>
+  </div>
+</div>
+
+<!-- ===== DOCUMENTS ===== -->
+<div id="main">
+
+  <!-- =============================== CONVENIO RSU 2013 =============================== -->
+  <div class="conv-doc active" id="doc-rsu">
+    <div class="cover cover-rsu">
+      <div class="escudo escudo-rsu">⚖</div>
+      <div class="sup-title sup-title-rsu">Comunidad de Madrid · Consejería de Empleo, Turismo y Cultura</div>
+      <h1>Convenio Colectivo de Empresa</h1>
+      <div class="subtitle">Servicios Municipales de Alcorcón, S.A.U.<br>Recogida de Residuos Sólidos Urbanos</div>
+      <div class="meta-grid">
+        <div class="meta-item meta-item-rsu"><label>Código</label><span>28010522011999</span></div>
+        <div class="meta-item meta-item-rsu"><label>Vigencia</label><span>1 enero 2013 – 31 dic. 2015</span></div>
+        <div class="meta-item meta-item-rsu"><label>Publicación BOCM</label><span>N.º 23 · 28/01/2014</span></div>
+      </div>
+    </div>
+    <div class="resolution-banner rsu"><strong>RESOLUCIÓN de 9 de diciembre de 2013,</strong> de la Dirección General de Trabajo, sobre registro, depósito y publicación del convenio colectivo de la Empresa de Servicios Municipales de Alcorcón, S.A.U. — <em>Directora General de Trabajo, María del Mar Alarcón Castellanos.</em></div>
+
+    <div class="doc-body" id="content-rsu">
+      <div class="chapter-title rsu" id="rsu-partes">Partes que conciertan el convenio</div>
+      <p>El presente convenio colectivo para el personal laboral adscrito a los servicios de recogida de residuos sólidos urbanos de la <strong>Empresa de Servicios Municipales de Alcorcón, S.A.U.</strong>, ha sido negociado por la representación legal de los trabajadores y por la representación de la empresa, de conformidad con el artículo 87.1 del Estatuto de los Trabajadores.</p>
+
+      <div class="chapter-title rsu">Capítulo I — Ámbito y Vigencia</div>
+      <div class="article" id="rsu-art1"><div class="article-header"><span class="art-num rsu">Art. 1</span><span class="art-title rsu">Ámbito</span></div><p>El presente convenio regula las condiciones de trabajo del personal adscrito a los servicios de recogida de residuos sólidos urbanos de la Empresa de Servicios Municipales de Alcorcón, S.A.U. en el término municipal de Alcorcón.</p></div>
+
+      <div class="article" id="rsu-art2"><div class="article-header"><span class="art-num rsu">Art. 2</span><span class="art-title rsu">Vigencia, duración y prórroga</span></div>
+      <p><strong>1.</strong> Vigencia del <strong>1 de enero de 2013 al 31 de diciembre de 2014</strong>, prorrogable hasta el 31 de diciembre de 2015.</p>
+      <p><strong>2.</strong> Las retribuciones pactadas se abonarán con carácter retroactivo al 1 de enero del 2013, excepto los complementos de peón especialista, complemento festivo y de conductor grúa.</p>
+      <p><strong>3.</strong> El convenio quedará denunciado automáticamente al finalizar su vigencia, prorrogando su contenido normativo hasta la renovación.</p></div>
+
+      <div class="article" id="rsu-art3"><div class="article-header"><span class="art-num rsu">Art. 3</span><span class="art-title rsu">Subrogación del personal</span></div><p>A los efectos del artículo 44 del ET, los trabajadores afectos a este convenio serán subrogados por la nueva empresa, respetando todos sus derechos, obligaciones y condiciones laborales.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num rsu">Art. 4</span><span class="art-title rsu">Condiciones</span></div><p>Las condiciones pactadas forman un todo orgánico e indivisible y se considerarán globalmente en cómputo anual.</p></div>
+
+      <div class="chapter-title rsu">Capítulo II — Organización y Clasificación Profesional</div>
+      <div class="article" id="rsu-art5"><div class="article-header"><span class="art-num rsu">Art. 5</span><span class="art-title rsu">Organización del servicio de RSU</span></div>
+      <p>El servicio de RSU se encarga del vaciado, carga, traslado y descarga de residuos sólidos urbanos, mantenimiento y limpieza de contenedores y recogida de residuos en la vía pública.</p>
+      <p>Incluye la recogida de <strong>residuos voluminosos</strong> y residuos domésticos o industriales no depositados en los puntos habilitados. La empresa se compromete a no ordenar trabajos que contravengan la normativa de Prevención de Riesgos Laborales.</p></div>
+
+      <div class="article" id="rsu-art6"><div class="article-header"><span class="art-num rsu">Art. 6</span><span class="art-title rsu">Especificación de las funciones del personal</span></div>
+      <div class="sub-heading rsu">Clasificación profesional</div>
+      <p><strong>Administración:</strong> Jefe de Administración y Personal, Ingeniero técnico industrial, Oficial administrativo 1.ª y 2.ª, Auxiliar administrativo.</p>
+      <p><strong>Servicio — Encargado general y bajo sus órdenes:</strong></p>
+      <ul>
+        <li><strong>Grupo operativo:</strong> Capataces, conductores grúa, conductores, peones especialistas, peones especialistas fosos, peones, informadores de punto limpio e informadores.</li>
+        <li><strong>Taller:</strong> Jefe de equipo, Oficial 1.ª, Oficial 2.ª, Oficial lavadero, Peón lavadero, Peón taller.</li>
+      </ul>
+      <div class="sub-heading rsu">Descripción de funciones</div>
+      <p><strong>Capataz:</strong> Conocimientos técnico-profesionales; dirige personalmente los trabajos del personal operario. Facilita EPIs a los trabajadores.</p>
+      <p><strong>Conductor grúa:</strong> Permiso clase C; conduce vehículos con maquinaria auxiliar tipo grúa y opera la misma.</p>
+      <p><strong>Conductor:</strong> Permiso clase C; traslado de RSU.</p>
+      <p><strong>Peón especialista:</strong> Funciones de limpieza y recogida que exigen cierta especialidad; puede conducir con carnet clase B.</p>
+      <p><strong>Peón especialista fosos:</strong> Vaciado, limpieza y reparación de islas ecológicas. <em>Trabajan siempre en parejas.</em></p>
+      <p><strong>Peones:</strong> Funciones sin especialización: poner patas en camiones, ayudar a maniobras, enganchar contenedores, velar por seguridad de peatones. Los que retiren enseres voluminosos irán siempre en parejas.</p>
+      <p><strong>Informador de Punto Limpio:</strong> Gestiona la actividad del punto limpio (entrada-salida de vehículos, colocación de cajas, limpieza).</p>
+      <p><strong>Informadores:</strong> Vigilancia nocturna/diurna, limpieza de centros, notificaciones y comunicaciones con el Ayuntamiento.</p></div>
+
+      <div class="chapter-title rsu">Capítulo III — Ingreso, Formación y Provisión de Puestos</div>
+      <div class="article" id="rsu-art8"><div class="article-header"><span class="art-num rsu">Art. 8</span><span class="art-title rsu">Comisión mixta paritaria</span></div>
+      <p>Se constituirá en un plazo máximo de <strong>quince días</strong> desde la firma. Seis miembros de la empresa y seis de la parte social. Se reunirá en un plazo máximo de <strong>cinco días hábiles</strong> y emitirá informe en <strong>diez días</strong>.</p></div>
+
+      <div class="article" id="rsu-art10"><div class="article-header"><span class="art-num rsu">Art. 10</span><span class="art-title rsu">Período de prueba</span></div><p>Período de prueba de <strong>treinta días</strong>. Si el trabajador contratado hubiese desempeñado anteriormente las mismas funciones, se entenderá ya superado.</p></div>
+
+      <div class="article" id="rsu-art11"><div class="article-header"><span class="art-num rsu">Art. 11</span><span class="art-title rsu">Formación profesional</span></div><p>ESMASA garantizará el derecho a la formación profesional adecuada. Ante cambios tecnológicos o introducción de nuevos vehículos, la empresa impartirá la formación continua necesaria durante la jornada de trabajo.</p></div>
+
+      <div class="article" id="rsu-art12"><div class="article-header"><span class="art-num rsu">Art. 12</span><span class="art-title rsu">Sistema de provisión de puestos</span></div>
+      <ol>
+        <li>Trabajadores fijos de igual categoría, jornada completa, por riguroso orden de antigüedad.</li>
+        <li>Promoción interna de categorías inferiores, jornada completa, previa superación de examen.</li>
+        <li>Trabajadores fijos de igual categoría, jornada parcial, por riguroso orden de antigüedad.</li>
+        <li>Promoción interna de categorías inferiores, jornada parcial, previa superación de examen.</li>
+        <li>Contratación externa a través de proceso público de selección.</li>
+      </ol></div>
+
+      <div class="chapter-title rsu">Capítulo IV — Jornada, Vacaciones y Permisos</div>
+      <div class="article" id="rsu-art17"><div class="article-header"><span class="art-num rsu">Art. 17</span><span class="art-title rsu">Trabajos de superior categoría</span></div>
+      <p>Responde a necesidades excepcionales, máximo <strong>seis meses</strong>. No consolida salario ni grupo profesional. El único procedimiento válido para consolidar es superar un proceso selectivo.</p></div>
+
+      <div class="article" id="rsu-art18"><div class="article-header"><span class="art-num rsu">Art. 18</span><span class="art-title rsu">Jornada de Trabajo</span></div>
+      <p>Jornada ordinaria: <strong>35 horas semanales / 7 horas diarias.</strong></p>
+      <ul>
+        <li>L–V: Mañana 7:00–14:00 h · Tarde 14:00–21:00 h · Noche 23:00–6:00 h</li>
+        <li>L–D: Mañana 7:00–14:00 h · Tarde 14:00–21:00 h · Noche 23:00–6:00 h</li>
+      </ul>
+      <p>Pausa retribuida de <strong>30 minutos</strong>: 10:30–11:00 h (mañana), 18:00–18:30 h (tarde), 3:00–3:30 h (noche). No compensable económicamente ni acumulable.</p></div>
+
+      <div class="article" id="rsu-art19"><div class="article-header"><span class="art-num rsu">Art. 19</span><span class="art-title rsu">Vacaciones</span></div>
+      <p><strong>31 días naturales</strong>, preferentemente del 1 de julio al 1 de octubre. Si se disfrutan todos los días fuera de ese período: <strong>2 días adicionales</strong>; la mitad fuera: <strong>1 día adicional</strong>. En caso de IT durante las vacaciones, esos días no se computan.</p></div>
+
+      <div class="article" id="rsu-art20"><div class="article-header"><span class="art-num rsu">Art. 20</span><span class="art-title rsu">Calendario Laboral</span></div>
+      <p>Festividades locales de <strong>Santo Dominguín</strong>, <strong>Nuestra Señora de los Remedios</strong> y <strong>3 de noviembre</strong> (San Martín de Porres), abonadas como día efectivamente trabajado.</p></div>
+
+      <div class="article" id="rsu-art21"><div class="article-header"><span class="art-num rsu">Art. 21</span><span class="art-title rsu">Horas extraordinarias</span></div>
+      <p>Solo en casos excepcionales (daños urgentes). Abono: <strong>75 % sobre el valor de la hora ordinaria</strong> o bien <strong>2 horas compensatorias de libranza</strong> por hora trabajada, a elección del trabajador.</p></div>
+
+      <div class="article" id="rsu-art22"><div class="article-header"><span class="art-num rsu">Art. 22</span><span class="art-title rsu">Excedencias</span></div>
+      <p><strong>Voluntarias:</strong> 3 meses mínimo – 5 años máximo, con preaviso de 1 mes. No puede solicitarse otra hasta un año después del reingreso.</p>
+      <p><strong>Forzosas:</strong> Para cargo público representativo o cargo de confianza política con plena dedicación. Reserva de puesto y cómputo de antigüedad.</p>
+      <p><strong>Cuidado de hijos:</strong> Hasta <strong>3 años</strong>. <strong>Cuidado de familiar:</strong> hasta <strong>2 años</strong>. Reserva de puesto, turno, jornada y antigüedad.</p>
+      <p><strong>Violencia de género:</strong> Sin tiempo mínimo previo. Primeros 2 meses con retribuciones íntegras.</p></div>
+
+      <div class="article" id="rsu-art24"><div class="article-header"><span class="art-num rsu">Art. 24</span><span class="art-title rsu">Licencias y permisos</span></div>
+      <table class="data-table"><thead><tr><th class="rsu">Motivo</th><th class="rsu">Duración</th></tr></thead><tbody>
+        <tr><td>Matrimonio / pareja de hecho</td><td>20 días naturales</td></tr>
+        <tr><td>Enfermedad grave/hospitalización/fallecimiento familiar hasta 2.º grado consanguinidad</td><td>4 días (+2 fuera de la Comunidad de Madrid)</td></tr>
+        <tr><td>Fallecimiento familiar hasta 3.º grado</td><td>1 día natural</td></tr>
+        <tr><td>Traslado de domicilio</td><td>2 días (3 fuera de Madrid)</td></tr>
+        <tr><td>Matrimonio de hijos/padres/hermanos/abuelos</td><td>1 día (2 fuera de Madrid)</td></tr>
+        <tr><td>Nacimiento/adopción/acogimiento (padre)</td><td>10 días + permiso legal</td></tr>
+        <tr><td>Asistencia médica (si no puede ser fuera de la jornada)</td><td>El tiempo necesario</td></tr>
+        <tr><td>Exámenes prenatales y preparación al parto</td><td>El tiempo indispensable</td></tr>
+        <tr><td>Licencias de Navidad (L–V: 24 y 31 dic; L–D: 25 dic y 1 ene)</td><td>2 días retribuidos</td></tr>
+        <tr><td>Reducción jornada cuidado familiar 1.er grado enfermedad muy grave</td><td>Hasta 50 % de la jornada / máx. 1 mes</td></tr>
+      </tbody></table>
+      <p><strong>Días de libre disposición:</strong> 5 días (L–V) · 5 días + 5 compensatorios festivos (L–D) · 3 días (tiempo parcial). No disfrutables en fiestas patronales ni del 20 de diciembre al 10 de enero.</p></div>
+
+      <div class="chapter-title rsu">Capítulo V — Retribuciones</div>
+      <div class="article" id="rsu-art25"><div class="article-header"><span class="art-num rsu">Art. 25</span><span class="art-title rsu">Seguro colectivo de vida</span></div>
+      <p>Muerte, incapacidad laboral permanente absoluta o gran invalidez derivadas de la actividad laboral: indemnización de <strong>40.000 €</strong>.</p></div>
+
+      <div class="article" id="rsu-art26"><div class="article-header"><span class="art-num rsu">Art. 26</span><span class="art-title rsu">Conceptos retributivos</span></div>
+      <p>El salario bruto es el especificado en la tabla salarial anexa. Para años siguientes, se aplicarán los porcentajes de la LPGE. Día de pago: último día hábil del mes.</p></div>
+
+      <div class="article" id="rsu-art27"><div class="article-header"><span class="art-num rsu">Art. 27</span><span class="art-title rsu">Pagas extraordinarias</span></div>
+      <p><strong>Paga de Verano</strong> (junio) y <strong>Paga de Navidad</strong> (diciembre). Devengo: Verano del 1 enero al 30 junio; Navidad del 1 julio al 31 diciembre. Se adicionará el complemento de antigüedad equivalente a 30 días sobre el salario base.</p></div>
+
+      <div class="article" id="rsu-art28"><div class="article-header"><span class="art-num rsu">Art. 28</span><span class="art-title rsu">Retribuciones complementarias</span></div>
+      <p>Antigüedad · Nocturnidad · Complementos generales · Complemento por libranza en festivo · <em>Plus vaciado</em> (funciones de vaciado de islas con camión grúa) · <em>Plus funcional</em> (conducción con carnet B por peones). Ambos pluses solo por día efectivo trabajado.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num rsu">Art. 29</span><span class="art-title rsu">Anticipos quincenales</span></div><p>Máximo <strong>800 €</strong> para jornada completa y <strong>400 €</strong> para tiempo parcial.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num rsu">Art. 30</span><span class="art-title rsu">Fondo social</span></div><p>Fondo de <strong>2.000 €</strong> para reposición al 100 % de gafas y audífonos rotos en el trabajo. Se repone cada cuatro meses si se agota.</p></div>
+
+      <div class="article" id="rsu-art31"><div class="article-header"><span class="art-num rsu">Art. 31</span><span class="art-title rsu">Premio a la permanencia</span></div><p>Con <strong>20 años</strong> de antigüedad: gratificación única y no consolidable de <strong>2.000 €</strong>.</p></div>
+
+      <div class="article" id="rsu-art32"><div class="article-header"><span class="art-num rsu">Art. 32</span><span class="art-title rsu">Bajas por incapacidad temporal</span></div><p>La empresa complementará hasta el <strong>100 %</strong> del salario base, antigüedad, nocturnidad, complementos y complemento festivo.</p></div>
+
+      <div class="article" id="rsu-art33"><div class="article-header"><span class="art-num rsu">Art. 33</span><span class="art-title rsu">Antigüedad</span></div>
+      <p>Tres <strong>bienios del 5 %</strong> y posteriores <strong>quinquenios del 7 %</strong> sobre el salario base. Se abona mensualmente y se adiciona en las pagas extraordinarias (30 días sobre salario base).</p></div>
+
+      <div class="chapter-title rsu">Capítulo VI — Prendas, Salud y Prevención</div>
+      <div class="article" id="rsu-art34"><div class="article-header"><span class="art-num rsu">Art. 34</span><span class="art-title rsu">Prendas de trabajo</span></div>
+      <p>Uso obligatorio y facilitadas por la empresa. <strong>Invierno</strong> (conductores y peones): 2 pantalones con forro polar, 1 forro polar, 2 polos manga larga, 1 cazadora, 1 anorak impermeable (c/2 años), botas homologadas, gorra, faja lumbar, 2 toallas, 1 traje de agua (c/2 años, optativo). <strong>Verano:</strong> 2 polos manga corta, 2 pantalones, botas, cazadora, 2 toallas. Peones en islas ecológicas reciben además todas las EPIs necesarias. Entrega: invierno en la <strong>1.ª quincena de octubre</strong>; verano en la <strong>1.ª quincena de mayo</strong>.</p></div>
+
+      <div class="article" id="rsu-art35"><div class="article-header"><span class="art-num rsu">Art. 35</span><span class="art-title rsu">Revisión médica</span></div>
+      <p>Revisión anual obligatoria: audiometría, control visual, espirometría, análisis de sangre y orina, exploración clínica, electrocardiograma. Revisión ginecológica anual para trabajadoras; reconocimiento urológico anual para todos los trabajadores. Vacuna de gripe en octubre (voluntaria). Vacuna hepatitis B y tétanos (voluntaria).</p></div>
+
+      <div class="article" id="rsu-art36"><div class="article-header"><span class="art-num rsu">Art. 36</span><span class="art-title rsu">Maternidad</span></div>
+      <p><strong>Suspensión:</strong> 16 semanas (+ 2 por cada hijo en parto múltiple). <strong>Lactancia:</strong> 1 hora de ausencia retribuida (o reducción de jornada). <strong>Reducción de jornada:</strong> entre el 25 % y el 75 % (con reducción proporcional del salario). <strong>Protección por riesgo:</strong> desde la comunicación del embarazo la trabajadora tiene derecho a ocupar puesto de menor esfuerzo.</p></div>
+
+      <div class="chapter-title rsu">Capítulo VII — Jubilación y Garantías Sindicales</div>
+      <div class="article" id="rsu-art42"><div class="article-header"><span class="art-num rsu">Art. 42</span><span class="art-title rsu">Jubilación</span></div>
+      <table class="data-table"><thead><tr><th class="rsu">Edad</th><th class="rsu">€ por año de servicio</th></tr></thead><tbody>
+        <tr><td>61 años</td><td>250 €</td></tr>
+        <tr><td>62 años</td><td>225 €</td></tr>
+        <tr><td>63 años</td><td>200 €</td></tr>
+        <tr><td>64 años</td><td>175 €</td></tr>
+        <tr><td>65 años</td><td>125 €</td></tr>
+      </tbody></table></div>
+
+      <div class="article" id="rsu-art44"><div class="article-header"><span class="art-num rsu">Art. 44</span><span class="art-title rsu">Garantías sindicales</span></div>
+      <p>Derecho a asambleas fuera del horario de trabajo. Las horas de reunión sobre negociación del convenio van a cargo de la empresa. Turno de noche: jornada completa libre la noche anterior o posterior a cada reunión.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num rsu">Art. 45</span><span class="art-title rsu">Cuotas sindicales</span></div><p>La empresa descontará en nómina las cuotas sindicales a requerimiento del trabajador afiliado.</p></div>
+
+      <div class="article" id="rsu-art49"><div class="article-header"><span class="art-num rsu">Art. 49</span><span class="art-title rsu">Nuevas tecnologías y nuevos servicios</span></div>
+      <p>La empresa se compromete a <strong>no presentar expediente de regulación de empleo</strong> por la implantación del camión de carga lateral o tecnologías similares, y no reducirá la plantilla actual por cambios tecnológicos.</p></div>
+
+      <div class="chapter-title rsu" id="rsu-da">Disposiciones Adicionales</div>
+      <div class="article"><div class="article-header"><span class="art-num rsu">D.A. 1.ª</span><span class="art-title rsu">Despido improcedente – Opción del trabajador</span></div>
+      <p>La empresa no utilizará la fórmula de indemnización sustitutoria en despidos declarados improcedentes. El trabajador optará entre readmisión o indemnización en un plazo de <strong>cinco días hábiles</strong> desde la firmeza judicial.</p></div>
+      <div class="article"><div class="article-header"><span class="art-num rsu">D.A. 2.ª</span><span class="art-title rsu">Exclusividad de servicios</span></div><p>Los servicios se prestarán en exclusividad por los trabajadores adscritos al convenio.</p></div>
+      <div class="article"><div class="article-header"><span class="art-num rsu">D.A. 3.ª</span><span class="art-title rsu">Igualdad de oportunidades</span></div><p>Las partes se comprometen a promover la igualdad de oportunidades y no discriminación, conforme a la Ley de Igualdad Efectiva entre Mujeres y Hombres (en vigor desde el 24 de marzo de 2007).</p></div>
+      <div class="article"><div class="article-header"><span class="art-num rsu">D.A. 4.ª</span><span class="art-title rsu">Readmisión obligatoria</span></div><p>ESMASA optará obligatoriamente por la <strong>readmisión</strong> en los supuestos de despido objetivo o disciplinario declarado improcedente por sentencia judicial firme.</p></div>
+      <div class="article"><div class="article-header"><span class="art-num rsu">D.A. 5.ª</span><span class="art-title rsu">Plan de pensiones</span></div><p>Si el descuento del RDL 20/2012 se destinase a planes de pensiones o seguros colectivos, la empresa convocará a los representantes de los trabajadores en un plazo máximo de treinta días para negociar dicho plan.</p></div>
+
+      <div class="signatures rsu"><p><strong>En Alcorcón, a 10 de abril de 2013.</strong></p><br>
+      <p><strong>Parte empresarial:</strong> El presidente, José Gabriel Astudillo López; la consejera-delegada, Yolanda Pérez Tenorio; el consejero, Eduardo Serrano Rodríguez; y la consejera, Marta González Díaz.</p><br>
+      <p><strong>Parte social:</strong> <em>CC OO:</em> Juan Carmona Chamorro, Miguel Ángel Rodrigo Rodrigo, Daniel Ortiz Martínez. <em>CGT:</em> Jesús Santos Gimeno, Antonio Piquero Araujo. <em>UGT:</em> Enrique Lucero Rodríguez, Jesús Rivas Casas, Ángel Murillo López, Francisco Javier Becerra Juez, Nicolás Martín-Ondarza Arenas. <em>CSIF:</em> César Sánchez Fernández, David Vázquez Sarasa. <em>USO:</em> Pedro Notario Agudo.</p></div>
+    </div>
+    <div class="doc-footer rsu">Boletín Oficial de la Comunidad de Madrid · N.º 23 · 28 de enero de 2014 · Código 28010522011999</div>
+  </div><!-- /doc-rsu -->
+
+  <!-- =============================== CONVENIO ÚNICO 2009-2012 =============================== -->
+  <div class="conv-doc" id="doc-unico">
+    <div class="cover cover-unico">
+      <div class="escudo escudo-unico">🏙</div>
+      <div class="sup-title sup-title-unico">Empresa de Servicios Municipales de Alcorcón, S.A. · Empresa Unipersonal Titularidad del Ayuntamiento</div>
+      <h1>Convenio Único</h1>
+      <div class="subtitle">Limpieza Viaria · RSU · Alumbrado Público · Señales Semafóricas<br>Puntos Limpios · Colegios · Dependencias Municipales · Vehículos · Conserjes</div>
+      <div class="meta-grid">
+        <div class="meta-item meta-item-unico"><label>Vigencia</label><span>1 enero 2009 – 31 dic. 2012</span></div>
+        <div class="meta-item meta-item-unico"><label>Sindicatos firmantes</label><span>UGT · CC OO · USO · CSIF</span></div>
+        <div class="meta-item meta-item-unico"><label>Ámbito</label><span>Todos los servicios ESMASA</span></div>
+      </div>
+    </div>
+    <div class="resolution-banner unico"><strong>Convenio Único de la Empresa de Servicios Municipales de Alcorcón, S.A.</strong> acordado por la Comisión Negociadora compuesta por la Dirección de la Empresa y la representación de todos los sindicatos representativos (UGT, CC OO, USO, CSI-CSIF) y delegados de personal.</div>
+
+    <div class="doc-body" id="content-unico">
+      <div class="chapter-title unico">Capítulo I — Disposiciones Generales</div>
+
+      <div class="article" id="u-art1"><div class="article-header"><span class="art-num unico">Art. 1</span><span class="art-title unico">Objeto</span></div>
+      <p>El presente Convenio establece y regula las condiciones jurídico-laborales, económicas, sociales y cuantas otras afecten a las condiciones de trabajo de todos los trabajadores que prestan sus servicios en ESMASA en la <strong>limpieza viaria, recogida de RSU, mantenimiento y conservación del alumbrado público y señales semafóricas, gestión y explotación de los puntos limpios, limpieza de los patios de los colegios, limpieza de las dependencias municipales, retirada y depósito de vehículos, y conserje-informantes</strong>.</p></div>
+
+      <div class="article" id="u-art2"><div class="article-header"><span class="art-num unico">Art. 2</span><span class="art-title unico">Legitimación</span></div>
+      <p>Convenio acordado por la Comisión Negociadora compuesta por la Dirección de ESMASA y una comisión social con representación de todos los sindicatos representativos en la Empresa (UGT, CC OO, USO, CSIF), delegados de personal y representantes de los servicios sin representación sindical.</p></div>
+
+      <div class="article" id="u-art3"><div class="article-header"><span class="art-num unico">Art. 3</span><span class="art-title unico">Ámbito del Convenio</span></div>
+      <p><strong>Funcional:</strong> Al conjunto de actividades y servicios gestionados actualmente por ESMASA y los que se le puedan encomendar en lo sucesivo.</p>
+      <p><strong>Territorial:</strong> Todos los centros de trabajo y dependencias actuales y los que pudieran crearse en el futuro, en el término de Alcorcón.</p>
+      <p><strong>Personal:</strong> A todos los trabajadores/as tanto fijos como temporales que presten servicios retribuidos por cuenta de la Empresa.</p>
+      <p><strong>Vigencia temporal:</strong> del <strong>1 de enero de 2009 al 31 de diciembre de 2012</strong>. Para los servicios cuyos convenios hayan vencido el 31 de diciembre de 2007, la vigencia será de 1 de enero de 2008. Las cláusulas, obligaciones y normativas continuarán vigentes hasta que se modifiquen en un nuevo acuerdo.</p></div>
+
+      <div class="article" id="u-art4"><div class="article-header"><span class="art-num unico">Art. 4</span><span class="art-title unico">Vinculación a la totalidad</span></div>
+      <p>Las condiciones normativas y retributivas forman un todo orgánico e indivisible. En el supuesto de que el convenio o alguno de sus preceptos fuesen anulados o modificados por la Jurisdicción competente, deberá regularse en la forma que establezca la Comisión Paritaria.</p></div>
+
+      <div class="article" id="u-art5"><div class="article-header"><span class="art-num unico">Art. 5</span><span class="art-title unico">Comisión paritaria</span></div>
+      <p>Se creará una Comisión Paritaria para velar por el fiel cumplimiento, desarrollo e interpretación del convenio y para la resolución de conflictos derivados de su aplicación. Estará compuesta por <strong>diez vocales</strong> (cinco de la empresa y cinco del Comité de Empresa). Se reunirá en un plazo máximo de <strong>10 días laborables</strong> y resolverá en un plazo máximo de <strong>15 días laborables</strong>.</p></div>
+
+      <div class="article" id="u-art6"><div class="article-header"><span class="art-num unico">Art. 6</span><span class="art-title unico">Organización del trabajo</span></div>
+      <p>Es competencia y responsabilidad de la Dirección de la Empresa, que la ejercerá respetando tanto las normas legales como lo establecido en el presente convenio. Tendrá como finalidad la mejora de la prestación de los servicios a la Ciudad, mediante la racionalización, la simplificación y la mejora de métodos y procesos por procedimientos de eficacia y coordinación.</p></div>
+
+      <div class="article" id="u-art7"><div class="article-header"><span class="art-num unico">Art. 7</span><span class="art-title unico">Adscripción personal</span></div>
+      <p>ESMASA elaborará y facilitará al Comité de Empresa el listado de todo el personal que integra su plantilla, fijos y temporales, debidamente clasificados, con ocasión de la elaboración de los Presupuestos y en el Consejo de Administración donde se debaten y aprueban los mismos.</p>
+      <p>La Dirección notificará al Comité cualquier incidencia que se produzca en la plantilla. Cuando a la Empresa se le asigne un nuevo cometido o labor, facilitará al Comité una relación de incremento de plantilla. El plazo para la entrega de esta información será de un mes desde que la Empresa haya aceptado la ejecución del nuevo cometido.</p></div>
+
+      <div class="article" id="u-art8"><div class="article-header"><span class="art-num unico">Art. 8</span><span class="art-title unico">Periodo de prueba</span></div>
+      <p>Periodo de prueba de <strong>30 días</strong>. Cualquiera de las partes podrá dar por resuelta la relación laboral comunicándoselo por escrito. Cuando el trabajador contratado haya desempeñado con anterioridad las mismas funciones y categoría bajo cualquier modalidad de contratación, se entenderá ya superado el período de prueba.</p></div>
+
+      <div class="article" id="u-art9"><div class="article-header"><span class="art-num unico">Art. 9</span><span class="art-title unico">Formación profesional</span></div>
+      <p>ESMASA garantizará a sus trabajadores el derecho a la formación profesional en cada momento. Ante los cambios tecnológicos, técnicos u organizativos, así como antes del manejo de nuevos vehículos o maquinaria, la Empresa impartirá al personal afectado la formación que garantice el trabajo profesional y seguro. La formación será impartida en jornada de trabajo, siendo obligatoria su asistencia. De no ser posible, se compensará al trabajador, previo acuerdo, bien económicamente o mediante reducción de su jornada.</p></div>
+
+      <div class="article" id="u-art10"><div class="article-header"><span class="art-num unico">Art. 10</span><span class="art-title unico">Subrogación de personal</span></div>
+      <p>Al término de la prestación del servicio por parte de la Empresa, los trabajadores de la misma que estuviesen fijos o por contrato, entrarán con la nueva empresa u organismo, respetándoles todos sus derechos y obligaciones y demás condiciones laborales.</p></div>
+
+      <div class="article" id="u-art11"><div class="article-header"><span class="art-num unico">Art. 11</span><span class="art-title unico">Absorción y compensación</span></div>
+      <ol>
+        <li>Las retribuciones establecidas en este Convenio compensarán y absorberán todas las existentes en el momento de su entrada en vigor, cualquiera que sea su naturaleza y el origen de las mismas.</li>
+        <li>Los aumentos de retribuciones por Disposiciones Legales de general aplicación, Convenios Colectivos o contratos individuales, sólo podrán afectar a las condiciones pactadas en el presente Convenio cuando, consideradas en cómputo anual, superen las pactadas.</li>
+        <li>En caso contrario, serán compensadas y absorbidas por estas últimas, manteniéndose el presente Convenio en sus propios términos.</li>
+      </ol></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">Art. 12</span><span class="art-title unico">Derechos adquiridos</span></div>
+      <p>Se respetarán los derechos que, pactados individual o colectivamente, superen o no se recojan en el presente Convenio.</p></div>
+
+      <div class="article" id="u-art13"><div class="article-header"><span class="art-num unico">Art. 13</span><span class="art-title unico">Solución extrajudicial de conflictos</span></div>
+      <p>Los conflictos que afecten a los trabajadores y empresarios incluidos en este Convenio se efectuarán conforme a los procedimientos regulados en el Acuerdo Interprofesional sobre la creación del Sistema de Solución Extrajudicial de Conflictos y del Instituto Laboral de Madrid. Todas las discrepancias no resueltas en la Comisión Mixta Paritaria deberán solventarse, con carácter previo a una demanda judicial, a través del Instituto Laboral de la Comunidad de Madrid.</p></div>
+
+      <div class="chapter-title unico">Capítulo II — Clasificación Profesional</div>
+      <div class="article" id="u-art14"><div class="article-header"><span class="art-num unico">Art. 14</span><span class="art-title unico">Categorías profesionales</span></div>
+      <p>El personal, atendiendo a las funciones que realice, queda encuadrado en los siguientes grupos profesionales:</p>
+      <div class="sub-heading unico">Mandos (libre designación)</div>
+      <p>Jefe de Servicio · Encargado General · Subencargado General · Ingeniero Técnico · Jefe de Administración</p>
+      <div class="sub-heading unico">Grupo Administrativos</div>
+      <p>Oficial Administrativo 1.ª · Oficial Administrativo 2.ª · Auxiliar Administrativo</p>
+      <div class="sub-heading unico">Grupo Taller</div>
+      <p>Jefe de Equipo · Oficial 1.ª · Oficial 2.ª · Peón Taller · Oficial Lavadero · Ayudante Taller</p>
+      <div class="sub-heading unico">Grupo Servicios</div>
+      <p>Capataz · Supervisor · Conductor · Peón · Limpiador de Interiores · Informador</p>
+      <div class="sub-heading unico">Grupo de Oficios</div>
+      <p>Capataz de Oficios · Oficial 1.ª · Oficial 2.ª · Oficial 3.ª</p>
+      <p><strong>Jefe de Servicio:</strong> Bajo la Dirección del Gerente, coordina y supervisa la labor de todos los servicios de la empresa.</p>
+      <p><strong>Encargado General:</strong> Bajo la dirección del Jefe de Servicio, coordina y supervisa la labor de los subencargados, capataces y demás mandos intermedios.</p>
+      <p><strong>Subencargado General:</strong> Con conocimientos técnico-profesionales, habitualmente bajo la Dirección de un Encargado General o Jefe de Servicio, supervisan la ejecución de los trabajos adoptando las medidas oportunas. Son responsables del mantenimiento de la disciplina y de la Seguridad e Higiene.</p>
+      <p><strong>Capataz:</strong> Con conocimientos técnicos, profesionales y laborales; dirige personalmente los trabajos del personal operario. Recibe de los trabajadores las solicitudes que éstos deseen cursar a la empresa y facilita los EPIs. Responsable de la apertura y cierre de los cantones.</p>
+      <p><strong>Supervisor de Limpieza:</strong> Similar al capataz, coordina los trabajos de limpieza de edificios, construcciones y sus anexos y patios.</p>
+      <p><strong>Conductor:</strong> En posesión del carnet "C", tiene a su cargo la conducción de los vehículos de la empresa y su maquinaria auxiliar.</p>
+      <p><strong>Peón:</strong> Dedicado a funciones de todo tipo de limpieza y recogida de basuras, excepto edificios, construcciones, y sus anexos y patios, complementando con la conducción de vehículos ligeros (carnet clase B).</p>
+      <p><strong>Limpiador:</strong> Dedicado a las funciones de todo tipo de limpieza de edificios, construcciones, y sus anexos y patios.</p>
+      <p><strong>Informador:</strong> Vigilancia nocturna y diurna de los locales y centros de trabajo. Controla los locales. Se encarga de la limpieza de los centros, naves, puntos limpios, etc. y de las notificaciones y comunicaciones con el Ayuntamiento.</p>
+      <p><strong>Capataz de Oficios:</strong> Bajo la dirección del Ingeniero Técnico, dirige, supervisa y organiza los trabajos del personal de oficios a la vez que participa en la ejecución. Máximo responsable de la correcta ejecución de los trabajos, la coordinación, organización y previsión de los medios humanos y materiales.</p>
+      <p><strong>Oficial de Oficios:</strong> Trabajador que, habiendo superado las pruebas correspondientes para esta categoría, ejecuta o mantiene las instalaciones correspondientes mediante las labores de revisión, reparación y ejecución necesarias para su correcto funcionamiento.</p></div>
+
+      <div class="chapter-title unico">Capítulo III — Ingreso y Provisión de Puestos</div>
+      <div class="article" id="u-art15"><div class="article-header"><span class="art-num unico">Art. 15</span><span class="art-title unico">Ingresos</span></div>
+      <p>La Dirección efectuará en el último trimestre de cada año una estimación de las previsiones de empleo y contrataciones del siguiente ejercicio, informando al Comité de Empresa. Los ingresos y promociones internas relativos a Directores, Jefes de Servicio, Encargados Generales, Subencargados, Jefes Administrativos y Técnicos de Gestión son de <strong>libre designación de la Empresa</strong>.</p>
+      <p>Todo trabajador, al inicio de la relación laboral y previo reconocimiento médico, recibirá la copia de su contrato por escrito. Todo el personal de nuevo ingreso deberá poseer los requisitos, niveles de preparación y cualificación profesional que para la categoría se requieran. Los nuevos ingresos se efectuarán tras un proceso selectivo en el que se den por cumplidos los principios básicos de igualdad, mérito y capacidad.</p></div>
+
+      <div class="article" id="u-art16"><div class="article-header"><span class="art-num unico">Art. 16</span><span class="art-title unico">Sistema de provisión de puestos de trabajo</span></div>
+      <ol>
+        <li>Provisión entre trabajadores fijos de igual categoría, entre trabajadores fijos de jornada completa.</li>
+        <li>Por la promoción interna entre trabajadores fijos de categorías inferiores.</li>
+        <li>Provisión entre trabajadores fijos de igual categoría, entre trabajadores fijos de jornada parcial.</li>
+        <li>El resto de las plazas que no fueran cubiertas por personal fijo de ESMASA, se contratarán externamente.</li>
+      </ol></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">Art. 17</span><span class="art-title unico">Provisión entre trabajadores de igual categoría</span></div>
+      <p>Para optar a las convocatorias serán requisitos: <strong>1 año mínimo de antigüedad</strong> como personal fijo y no haber obtenido un puesto de trabajo en el último año mediante este procedimiento. Para la cobertura se valorarán: antigüedad en la Empresa y en la Categoría, tiempo ocupando el puesto a cubrir dentro de la empresa municipal, y valoración profesional. En caso de empate: mayor antigüedad en la Empresa, aspirante de mayor edad, valoración profesional y sorteo.</p></div>
+
+      <div class="article" id="u-art18"><div class="article-header"><span class="art-num unico">Art. 18</span><span class="art-title unico">Promoción interna</span></div>
+      <p>Para posibilitar las oportunidades profesionales de los empleados. Requisitos: personal fijo con al menos <strong>1 año ininterrumpido de antigüedad</strong>, ostentar categoría profesional inferior durante un periodo mínimo de sesenta días y reunir los demás requisitos de la convocatoria. El número de plazas a convocar mediante promoción interna será del <strong>100 %</strong>. Se reservará el porcentaje que marca la Ley para personas con discapacidad.</p></div>
+
+      <div class="article" id="u-art19"><div class="article-header"><span class="art-num unico">Art. 19</span><span class="art-title unico">Contratación externa</span></div>
+      <p>Las plazas no cubiertas por los procedimientos anteriores comprenderán la contratación externa. Del total de plazas de contratación externa, se reservará un <strong>7 por 100</strong> para ser cubiertas por quienes tengan reconocida la condición legal de discapacitado.</p></div>
+
+      <div class="article" id="u-art20"><div class="article-header"><span class="art-num unico">Art. 20</span><span class="art-title unico">Tribunales de selección</span></div>
+      <p>Se garantiza la presencia del Comité de Empresa y sus asesores sindicales en todos los Tribunales de Selección, como observadores. Los Tribunales actuarán con total independencia y responsabilidad. La propuesta del Tribunal será vinculante para la Empresa de Servicios Municipales del Ayuntamiento de Alcorcón (ESMASA), salvo que se hubieran producido irregularidades.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">Art. 21</span><span class="art-title unico">Puestos de trabajo a cubrir de forma temporal</span></div>
+      <p>Cuando un puesto quede vacante en tanto se cubre de forma definitiva, se realizará por personal interno de la Empresa, siempre con carácter voluntario, o por personal externo dado de alta en el INEM. El personal fijo que ocupe temporalmente la vacante percibirá las retribuciones correspondientes y tendrá reservado su anterior puesto de trabajo.</p></div>
+
+      <div class="chapter-title unico">Capítulo IV — Condiciones de Trabajo</div>
+      <div class="article" id="u-art22"><div class="article-header"><span class="art-num unico">Art. 22</span><span class="art-title unico">Organización y dirección del trabajo</span></div>
+      <p>La organización del trabajo es facultad exclusiva de ESMASA, sin perjuicio de los derechos y facultades de audiencia, consulta, información y negociación reconocidas a los representantes de los trabajadores/as conforme al Estatuto de los Trabajadores.</p></div>
+
+      <div class="article" id="u-art23"><div class="article-header"><span class="art-num unico">Art. 23</span><span class="art-title unico">Modificaciones de las condiciones de trabajo</span></div>
+      <p>A los trabajadores fijos existentes en el momento de la firma se les respetará su puesto, servicio, jornada, turno y centro de trabajo actual. En el supuesto de necesidad del servicio se podrá modificar la circunstancia anterior, siguiendo los criterios: <strong>1.º voluntariedad</strong>; <strong>2.º</strong> si no hay voluntarios, riguroso orden de antigüedad. En todo caso se respetarán turnos rotativos. En ningún caso la movilidad puede ser tratada como medio de sanción.</p></div>
+
+      <div class="article" id="u-art24"><div class="article-header"><span class="art-num unico">Art. 24</span><span class="art-title unico">Trabajos de superior categoría</span></div>
+      <p>Responden a necesidades excepcionales y perentorias. Ningún trabajador podrá desempeñar puestos de superior categoría durante un periodo superior a <strong>seis meses en un año</strong>, ni a ocho en dos. El mero desempeño nunca consolidará el salario ni la categoría superior. El único procedimiento válido para consolidar es superar un proceso selectivo.</p></div>
+
+      <div class="article" id="u-art25"><div class="article-header"><span class="art-num unico">Art. 25</span><span class="art-title unico">Jornada de trabajo</span></div>
+      <p>Se respetará la establecida en cada uno de los colectivos o servicios adscritos a este Convenio. En cualquier caso será de <strong>35 horas semanales</strong>.</p>
+      <ul>
+        <li>L–V: Mañana 7:00–14:00 h · Tarde 14:00–21:00 h · Noche 23:00–6:00 h</li>
+        <li>L–D: Mañana 7:00–14:00 h · Tarde 14:00–21:00 h · Noche 23:00–6:00 h</li>
+      </ul>
+      <p>Todos los trabajadores/as con jornada no inferior a 7 horas diarias tendrán derecho a una <strong>pausa retribuida de 30 minutos</strong>: 10:30–11:00 h (mañana), 18:00–18:30 h (tarde), 3:00–3:30 h (noche). Este descanso no podrá ser compensado económicamente ni acumulable. Entre el final de una jornada laboral y el inicio de otra deben mediar al menos <strong>14 horas</strong>.</p></div>
+
+      <div class="article" id="u-art26"><div class="article-header"><span class="art-num unico">Art. 26</span><span class="art-title unico">Vacaciones</span></div>
+      <p><strong>31 días naturales</strong>, a disfrutar entre el 1 de julio y el 1 de octubre (el mes de septiembre es voluntario). El período vacacional no comenzará en días de descanso o libranza. Si durante el disfrute de las vacaciones el trabajador padeciese una IT motivada por hospitalización, accidente o enfermedad grave, no se computarán los días de IT. En caso de unidad familiar se concederá el mismo turno de vacaciones.</p></div>
+
+      <div class="article" id="u-art27"><div class="article-header"><span class="art-num unico">Art. 27</span><span class="art-title unico">Calendario laboral</span></div>
+      <p>Se consideran festivos las fiestas locales establecidas por el Ayuntamiento de Alcorcón, que se abonarán como día efectivamente trabajado. El día 3 de noviembre (San Martín de Porres) se considerará festivo pero con tratamiento como uno de los días de libre disposición del artículo 31-2-S. Cuando el día de libranza coincida con algún festivo, se compensará con otro día. Los calendarios de libranza garantizarán la presencia de un mínimo del 75 % del personal.</p></div>
+
+      <div class="article" id="u-art28"><div class="article-header"><span class="art-num unico">Art. 28</span><span class="art-title unico">Horas extraordinarias</span></div>
+      <p>Solo en casos excepcionales (daños extraordinarios urgentes, fuerza mayor). Abono: <strong>75 % sobre el valor de la hora ordinaria</strong> o bien <strong>dos horas libres por hora extra trabajada</strong>, a elección del trabajador. En caso de libranza, las fechas se pactarán entre el trabajador y la Empresa.</p></div>
+
+      <div class="article" id="u-art29"><div class="article-header"><span class="art-num unico">Art. 29</span><span class="art-title unico">Excedencias</span></div>
+      <div class="sub-heading unico">1. Voluntarias</div>
+      <p>Trabajadores fijos con antigüedad mínima de un año. Tiempo: no inferior a <strong>4 meses</strong> ni superior a <strong>5 años</strong>, con preaviso de un mes. No puede solicitarse otra hasta transcurrido un año del reingreso.</p>
+      <div class="sub-heading unico">2. Forzosas</div>
+      <p>Por nombramiento para Cargo Público representativo o cargo de especial responsabilidad o confianza política con plena dedicación. Reserva de puesto, turno, jornada, categoría y cómputo de antigüedad. Reingreso: en el plazo de 2 meses desde que cesó la situación.</p>
+      <div class="sub-heading unico">3. Para el cuidado de familiares</div>
+      <p><strong>Hijos:</strong> hasta <strong>3 años</strong> (naturaleza, adopción o acogimiento). <strong>Familiar hasta 2.º grado:</strong> hasta <strong>2 años</strong>. Reserva del puesto, turno, jornada, categoría y cómputo de antigüedad.</p>
+      <div class="sub-heading unico">4. Por violencia de género</div>
+      <p>Acreditada mediante sentencia condenatoria, orden de protección o medidas de alejamiento. Sin tiempo mínimo de servicios previos. Primeros dos meses con retribuciones íntegras.</p></div>
+
+      <div class="article" id="u-art30"><div class="article-header"><span class="art-num unico">Art. 30</span><span class="art-title unico">Conductores</span></div>
+      <p>La Empresa y los trabajadores velarán por el cumplimiento de la Ley de Seguridad Vial. Los conductores de jornada completa tendrán el día libre para la renovación del permiso de conducir, considerándose como día trabajado.</p>
+      <p><strong>1)</strong> Si al conductor trabajando con vehículo de la empresa le fuera retirado el permiso (sin imprudencia temeraria, mala fe, o consumo de alcohol, drogas o sustancias tóxicas o psicotrópicas), la empresa le acoplará provisionalmente en otro puesto de trabajo, conservando su retribución.</p>
+      <p><strong>2)</strong> Si la retirada es con vehículo particular y sin circunstancias agravantes, la empresa otorgará la excedencia voluntaria del art. 29.1.</p>
+      <p><strong>3)</strong> Si la retirada se produce al ir o regresar del trabajo sin circunstancias agravantes, se aplica lo del apartado 1.</p>
+      <p><strong>4)</strong> Si un conductor fuese detenido y privado de libertad como consecuencia del cumplimiento de su trabajo, la empresa le reservará su puesto de trabajo durante todo el tiempo que dure la detención preventiva.</p>
+      <p><strong>5)</strong> La Empresa se compromete a hacerse cargo de las responsabilidades económicas de toda índole, a través del correspondiente Seguro de Responsabilidad Civil, por accidentes durante la ejecución del servicio (salvo imprudencia temeraria constitutiva de ilícito penal, consumo de alcohol, drogas o sustancias tóxicas o psicotrópicas).</p>
+      <p><strong>6)</strong> Los conductores que no obtengan la renovación del carné de conducir por no superar el examen psicotécnico, podrán elegir entre ser admitidos en otra categoría profesional, respetándose todos los derechos y el salario que venía percibiendo, o instar la declaración de invalidez.</p></div>
+
+      <div class="chapter-title unico">Capítulo V — Licencias y Permisos</div>
+      <div class="article" id="u-art31"><div class="article-header"><span class="art-num unico">Art. 31</span><span class="art-title unico">Licencias y permisos</span></div>
+      <div class="sub-heading unico">1. Sin sueldo</div>
+      <p>Trabajadores con mínimo 6 meses en servicio activo, hasta <strong>15 días</strong> (ampliable excepcionalmente hasta 30 días). Solicitud con al menos 15 días de antelación.</p>
+      <div class="sub-heading unico">2. Con sueldo — previo aviso y justificación</div>
+      <table class="data-table"><thead><tr><th class="unico">Motivo</th><th class="unico">Duración</th></tr></thead><tbody>
+        <tr><td>Matrimonio / pareja de hecho</td><td>20 días naturales</td></tr>
+        <tr><td>Enfermedad grave/hospitalización/fallecimiento familiar hasta 2.º grado consanguinidad o afinidad</td><td>3 días laborables (+2 fuera de Madrid; +7 fuera del Estado si es 1.er grado)</td></tr>
+        <tr><td>Fallecimiento familiar hasta 3.er grado consanguinidad</td><td>1 día natural</td></tr>
+        <tr><td>Traslado de domicilio habitual</td><td>2 días (3 fuera de Madrid)</td></tr>
+        <tr><td>Matrimonio de hijos, padres, hermanos, abuelos</td><td>1 día (2 fuera de Madrid)</td></tr>
+        <tr><td>Nacimiento/adopción/acogimiento (padre)</td><td>23 días naturales</td></tr>
+        <tr><td>Asistencia a consulta médica (si no puede ser fuera de la jornada)</td><td>El tiempo necesario</td></tr>
+        <tr><td>Tramitación de renovaciones de carné de conducir, DNI o Pasaporte (si coincide con la jornada)</td><td>El tiempo necesario</td></tr>
+        <tr><td>Asistencia a juicios</td><td>El tiempo necesario</td></tr>
+        <tr><td>Exámenes prenatales y preparación al parto</td><td>El tiempo indispensable</td></tr>
+        <tr><td>Primera comunión, bautizo o ceremonia similar de hijos</td><td>1 día (solo si coincide con día de trabajo)</td></tr>
+        <tr><td>Acompañar al médico a hijos menores/familiares hasta 2.º grado con merma física o psíquica</td><td>Las horas necesarias</td></tr>
+        <tr><td>Reducción jornada cuidado familiar 1.er grado con enfermedad muy grave</td><td>Hasta 50 % de la jornada / máx. 1 mes</td></tr>
+        <tr><td>Hijos con discapacidad (reuniones de coordinación con centro educativo especial)</td><td>El tiempo indispensable</td></tr>
+        <tr><td>Técnicas de fecundación asistida</td><td>El tiempo necesario</td></tr>
+        <tr><td>Licencias de Navidad (L–D: 25 dic y 1 ene; L–V: los días que se determinen en calendario)</td><td>2 días retribuidos</td></tr>
+      </tbody></table>
+      <p><strong>Días de libre disposición:</strong> <strong>8 días</strong> a partir del 1 de enero de 2009, de los cuales 4 serán previamente fijados en el calendario laboral y los otros 4 se disfrutarán atendiendo a las necesidades del servicio. Todos se entenderán como días efectivos de trabajo abonándose como tales.</p>
+      <div class="sub-heading unico">3. Con sueldo parcial</div>
+      <p>Quien tenga a su cuidado directo algún menor de 12 años o algún disminuido físico o psíquico sin actividad retribuida, tendrá derecho a una reducción de la jornada de trabajo con disminución proporcional del salario entre al menos un tercio y un máximo de la mitad de la duración de aquella.</p></div>
+
+      <div class="chapter-title unico">Capítulo VI — Retribuciones</div>
+      <div class="article" id="u-art32"><div class="article-header"><span class="art-num unico">Art. 32</span><span class="art-title unico">Seguro colectivo de vida</span></div>
+      <p>En caso de accidente o enfermedad profesional de la que derive muerte, incapacidad laboral permanente absoluta o gran invalidez, el trabajador o sus beneficiarios percibirán en concepto de indemnización <strong>30.000,00 euros</strong>, incrementándose anualmente hasta que a la finalización del Convenio el importe sea de <strong>40.000,00 euros</strong>.</p></div>
+
+      <div class="article" id="u-art33"><div class="article-header"><span class="art-num unico">Art. 33</span><span class="art-title unico">Conceptos retributivos</span></div>
+      <ol>
+        <li>El salario bruto del personal para el ejercicio 2009 es el especificado para cada categoría y turno de trabajo en la tabla salarial anexa.</li>
+        <li>El día de pago será el último día hábil del mes al que corresponde el devengo, que no coincida en sábado, festivo o víspera de festivo (en cuyo caso será el día anterior).</li>
+        <li>El incremento salarial para cada año de vigencia será el porcentaje que prevea la Ley de Presupuestos Generales del Estado para el personal al servicio del sector público.</li>
+      </ol></div>
+
+      <div class="article" id="u-art34"><div class="article-header"><span class="art-num unico">Art. 34</span><span class="art-title unico">Complementos salariales de vencimiento periódico superior al mes</span></div>
+      <p>Las <strong>cuatro pagas extraordinarias</strong> son:</p>
+      <ul>
+        <li><strong>Beneficios</strong> (febrero) — Devengo: 1 enero al 31 diciembre del año anterior.</li>
+        <li><strong>Verano</strong> (junio) — Devengo: 1 enero al 30 junio del año en curso.</li>
+        <li><strong>San Martín de Porres</strong> (octubre) — Devengo: 1 noviembre del año anterior al 30 octubre del año en curso.</li>
+        <li><strong>Navidad</strong> (diciembre) — Devengo: 1 julio al 31 diciembre del año en curso.</li>
+      </ul></div>
+
+      <div class="article" id="u-art35"><div class="article-header"><span class="art-num unico">Art. 35</span><span class="art-title unico">Retribuciones complementarias</span></div>
+      <p>Los complementos serán los incluidos en la tabla anexa. Se absorberá en el complemento de incentivos los complementos actualmente vigentes y que no aparecen recogidos en las tablas (plus tóxico y penosidad, complemento de transporte, P.A.C.O.A., plus de apertura y cierre de cantones, plus por limpieza de edificios o dependencias privadas y Plus de Riesgos Laborales).</p>
+      <p><strong>1. Plus de Asistencia:</strong> Gratifica la movilidad y nuevas funciones que para el personal de esta Empresa supone el nuevo Convenio. Se aplica a todos los trabajadores por día efectivo de trabajo. Se equipara a la situación de día efectivo de trabajo a: quienes estén de baja laboral por accidente laboral, quienes sufran una baja por maternidad, y quienes por enfermedad o accidente deban ser sometidos a una intervención quirúrgica que requiera hospitalización.</p>
+      <p><strong>2. Plus de mejora:</strong> Gratifica anualmente a los trabajadores por los incrementos que se produzcan en la recogida de papel, cartón y vidrio. Su importe será de <strong>47.000 € anuales</strong>, más un 21 % del incremento de ingresos por venta de estos residuos que excedan de dicha cantidad (excluyendo subvenciones públicas o privadas).</p>
+      <p><strong>3. Valoración de los puestos y productividad:</strong> Anualmente, a partir de 2010, la Comisión Mixta Paritaria efectuará una valoración de los puestos de trabajo y categorías reconocidos en este Convenio, teniendo en cuenta el cumplimiento de los objetivos, la adaptación de los trabajadores a los cambios tecnológicos y los resultados perseguidos.</p>
+      <p><strong>4. Otros pluses:</strong></p>
+      <ul>
+        <li><em>Plus de vaciado de islas:</em> Gratifica a los conductores por el vaciado de las islas ecológicas con grúa, por el día efectivo de trabajo en que se maneje la grúa para el vaciado.</li>
+        <li><em>Plus libranza:</em> Gratifica a los trabajadores de turnos L–D y de jornada parcial por cada sábado, domingo o festivo en los que efectivamente se acuda al puesto de trabajo.</li>
+        <li><em>Plus funcional:</em> Para los peones del grupo de servicios (conducción de vehículos con carnet B) y los oficiales de tercera del grupo de oficios (conducción de vehículos con carnet C), por cada día de trabajo en que efectivamente se utilicen estos vehículos. Igualmente se abonará un plus a los peones de servicios por la utilización de maquinaria (como sopladoras) que no requieran carné de conducir.</li>
+      </ul></div>
+
+      <div class="article" id="u-art36"><div class="article-header"><span class="art-num unico">Art. 36</span><span class="art-title unico">Anticipos quincenales</span></div>
+      <p>Todo trabajador tendrá derecho a anticipos quincenales a cuenta del trabajo realizado durante la mensualidad en que lo solicite, por una cantidad máxima de <strong>800 euros</strong> para el personal de tiempo completo (35 horas semanales) y <strong>400 euros</strong> para el personal de tiempo parcial.</p></div>
+
+      <div class="article" id="u-art37"><div class="article-header"><span class="art-num unico">Art. 37</span><span class="art-title unico">Préstamos</span></div>
+      <p><strong>1.</strong> El personal fijo incluido en este Convenio, con una antigüedad en la Empresa superior a 6 meses, podrán solicitar de la Entidad Bancaria que la Empresa designe un préstamo de hasta <strong>2.000 euros</strong>, reintegrable en 12 meses, mediante 14 cuotas iguales, abonándose cuota doble los meses de junio y diciembre, sin coste alguno de intereses y comisiones para el trabajador.</p>
+      <p><strong>2.</strong> La Empresa descontará de la nómina mensual del trabajador el importe de la amortización correspondiente para abonarla a la Entidad Bancaria.</p></div>
+
+      <div class="article" id="u-art38"><div class="article-header"><span class="art-num unico">Art. 38</span><span class="art-title unico">Fondo social</span></div>
+      <p>Fondo Social de <strong>2.000 €</strong> para subvencionar el 100 % de la compra de gafas y audífonos que se rompan en la realización del trabajo y que hayan sido prescritos por los facultativos correspondientes. En caso de agotarse durante el año, la Empresa se compromete a dotarlo en el exceso necesario. El Comité de Empresa recibirá información sobre el estado del fondo con periodicidad trimestral.</p></div>
+
+      <div class="article" id="u-art39"><div class="article-header"><span class="art-num unico">Art. 39</span><span class="art-title unico">Premio a la permanencia</span></div>
+      <p>Todo trabajador incluido en el ámbito de este Convenio, con una antigüedad de <strong>20 años</strong> en la Empresa, percibirá una gratificación única y no consolidable de <strong>1.750 euros</strong>. El beneficio se aplicará también si el trabajador ha cumplido dicho requisito con anterioridad a la firma de este Convenio.</p></div>
+
+      <div class="article" id="u-art40"><div class="article-header"><span class="art-num unico">Art. 40</span><span class="art-title unico">Bajas por incapacidad temporal</span></div>
+      <p>En caso de incapacidad temporal, la Empresa complementará hasta el <strong>100 %</strong> del salario real y prestaciones que perciba el trabajador desde el primer día de la baja y mientras dure ésta, a excepción del plus de asistencia, del plus de libranza en los trabajadores de jornada de 35 horas semanales de L–D y de otros pluses previstos en el artículo 35.4 que sólo se cobran por día efectivo de trabajo.</p></div>
+
+      <div class="article" id="u-art41"><div class="article-header"><span class="art-num unico">Art. 41</span><span class="art-title unico">Antigüedad</span></div>
+      <ol>
+        <li>Complemento de antigüedad de tres <strong>bienios del 5 %</strong> y posteriores <strong>quinquenios del 7 %</strong>, calculado sobre el salario base correspondiente.</li>
+        <li>El importe de cada bienio o quinquenio comenzará a devengarse desde el 1 de enero del año en que se cumplan.</li>
+        <li>Este concepto se abonará por día natural, adicionándose en las pagas extraordinarias de verano, navidad y vacaciones el complemento de antigüedad correspondiente a 31 días sobre el salario base y en las pagas de Beneficios y San Martín de Porres el correspondiente a 15 días sobre el salario base.</li>
+      </ol></div>
+
+      <div class="chapter-title unico">Capítulo VII — Prendas, Salud y Prevención</div>
+      <div class="article" id="u-art42"><div class="article-header"><span class="art-num unico">Art. 42</span><span class="art-title unico">Prendas de trabajo</span></div>
+      <p>Las prendas de trabajo son de uso obligatorio y serán facilitadas por la empresa. Son propiedad de la Empresa y los trabajadores no podrán destinarlas a otros usos distintos de la ejecución de sus tareas.</p>
+      <p><strong>Conductores — Invierno:</strong> 2 pantalones, 1 jersey, 2 camisas manga larga, 1 chaqueta de pana, 1 cazadora anorak (c/2 años), 1 par de botas, 1 gorra, 1 par de botas de agua (c/2 años), 1 faja lumbar (para el que la solicite), 2 toallas, guantes para conductores de camión-grúa. <strong>Verano:</strong> 2 camisas manga corta, 2 pantalones, 1 par de zapatos, 1 chaqueta, 2 toallas.</p>
+      <p><strong>Peones — Invierno:</strong> 2 pantalones de pana, 1 jersey, 2 camisas manga larga, 1 chaqueta, 1 cazadora anorak (c/2 años), 1 par de botas, 1 traje impermeable (c/2 años), 1 gorra, 1 par de botas de agua (c/2 años), 1 faja lumbar, 2 toallas. <strong>Verano:</strong> 2 camisas manga corta, 2 pantalones, 1 par de zapatos, 1 chaqueta, 2 toallas.</p>
+      <p><strong>Fecha de entrega:</strong> Prendas de invierno en la primera quincena de Octubre; prendas de verano en la primera quincena de mayo. Plazos de obligado cumplimiento.</p></div>
+
+      <div class="article" id="u-art43"><div class="article-header"><span class="art-num unico">Art. 43</span><span class="art-title unico">Revisión médica</span></div>
+      <p><strong>a) Reconocimientos médicos específicos:</strong> El empresario es responsable de la vigilancia de la salud de los trabajadores/as en función de los riesgos inherentes al trabajo. Resulta obligatorio realizar reconocimientos médicos específicos conforme a los protocolos del Ministerio de Sanidad y Consumo, así como la vacunación de todo el personal expuesto al riesgo (RD 664/1997).</p>
+      <p><strong>b) Revisión médica anual:</strong> audiometría, control visual, espirometría, análisis de sangre y orina, exploración clínica, electrocardiograma. Para la realización se concederá el día del mismo como libre. Para los trabajadores del turno de noche se otorgará libre la noche anterior. Todas las trabajadoras tendrán derecho a una <strong>revisión ginecológica anual</strong>; todos los trabajadores a un <strong>reconocimiento urológico anual</strong>. Al personal de nuevo ingreso se le realizará este reconocimiento médico antes de su contratación. Vacuna contra la gripe en octubre (voluntaria) y vacuna contra la Hepatitis B y el Tétanos (voluntaria).</p></div>
+
+      <div class="chapter-title unico">Capítulo VIII — Jubilación</div>
+      <div class="article" id="u-art44"><div class="article-header"><span class="art-num unico">Art. 44</span><span class="art-title unico">Jubilación</span></div>
+      <table class="data-table"><thead><tr><th class="unico">Edad</th><th class="unico">€ por año de servicio</th></tr></thead><tbody>
+        <tr><td>60 años</td><td>300 €</td></tr>
+        <tr><td>61 años</td><td>245 €</td></tr>
+        <tr><td>62 años</td><td>225 €</td></tr>
+        <tr><td>63 años</td><td>200 €</td></tr>
+        <tr><td>64 años</td><td>160 €</td></tr>
+        <tr><td>65 años</td><td>125 €</td></tr>
+      </tbody></table></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">Art. 45</span><span class="art-title unico">Jubilación a los 64 años</span></div>
+      <p>De conformidad con el R.D. 1.194/85 de 17 de julio, podrá solicitarse la jubilación a los 64 años, obligándose la Empresa, de acuerdo con el R.D., a sustituir al trabajador en las condiciones previstas en la referida disposición.</p></div>
+
+      <div class="article" id="u-art46"><div class="article-header"><span class="art-num unico">Art. 46</span><span class="art-title unico">Jubilación anticipada parcial y contrato de relevo</span></div>
+      <p>Al amparo de lo dispuesto por el Artículo 166.2 del RDL 1/1994 y el Artículo 12.6 del ET, conforme a la nueva redacción dada por la Ley 40/2007 de 4 de diciembre de Medidas en materia de Seguridad Social, se podrá optar a la jubilación parcial. El porcentaje de reducción y prestación de servicios respetará en todo caso el 75 % de los límites legalmente establecidos, manteniéndose la prestación laboral del trabajador al servicio de la Empresa como mínimo en el 25 % restante de la jornada. La prestación laboral deberá realizarse de modo ininterrumpido durante los meses de Julio, Agosto y Septiembre de cada año. La Empresa celebrará simultáneamente un contrato de relevo.</p></div>
+
+      <div class="chapter-title unico">Capítulo IX — Maternidad y Conciliación</div>
+      <div class="article" id="u-art47"><div class="article-header"><span class="art-num unico">Art. 47</span><span class="art-title unico">Maternidad</span></div>
+      <p><strong>A) Excedencia maternal:</strong> Hasta 3 años para atención de cada hijo (naturaleza, adopción o acogimiento). Computable a efectos de antigüedad. Reserva de puesto de trabajo en el mismo turno y jornada. También tendrán derecho a excedencia de hasta 3 años para cuidado de familiar hasta segundo grado que no pueda valerse por sí mismo.</p>
+      <p><strong>B) Suspensión y lactancia:</strong> Suspensión de <strong>16 semanas</strong> (+ 2 semanas por cada hijo a partir del segundo en parto múltiple). Las trabajadoras por lactancia de hijo menor de 12 meses tendrán derecho a una hora de ausencia retribuida o reducción retribuida de la jornada en una hora. La madre o el padre, en caso de que ambos trabajen, tendrán derecho a acumular las horas de ausencia retribuida del trabajo por lactancia, disfrutándolas transformadas en jornadas laborales tras el período de suspensión por parto.</p>
+      <p><strong>C) Reducción de jornada por cuidado de menores:</strong> Entre un mínimo del <strong>25 %</strong> y un máximo del <strong>75 %</strong>. La jornada resultante será a elección del trabajador/a. En todo caso la reducción de jornada conllevará la reducción proporcionada del salario.</p>
+      <p><strong>D) Protección a la maternidad por riesgos del trabajo:</strong> A partir de la comunicación del embarazo, la trabajadora tendrá derecho a ocupar un puesto de menor esfuerzo o adaptar su puesto de trabajo habitual. La trabajadora embarazada disfrutará sus vacaciones en la fecha que solicite.</p></div>
+
+      <div class="chapter-title unico">Capítulo X — Régimen Disciplinario y Garantías Sindicales</div>
+      <div class="article" id="u-art48"><div class="article-header"><span class="art-num unico">Art. 48</span><span class="art-title unico">Sanciones y despidos</span></div>
+      <p>Las sanciones graves y los despidos serán puestos en conocimiento del Comité de Empresa con una antelación mínima de <strong>48 horas</strong>, exponiendo los motivos y clase de sanción. Se comunicará a la Sección Sindical a la que corresponda la afiliación sindical del trabajador, en los mismos términos que al Comité de Empresa. El resto de las sanciones se comunicarán al Comité de Empresa con un plazo máximo de <strong>18 horas</strong>.</p></div>
+
+      <div class="article" id="u-art49"><div class="article-header"><span class="art-num unico">Art. 49</span><span class="art-title unico">Trabajadores a tiempo parcial</span></div>
+      <p>Los trabajadores de jornada parcial tendrán las condiciones salariales establecidas en las tablas anexas, siendo estas del <strong>50 %</strong> de los trabajadores a jornada completa. Disfrutarán de los días de libre disposición en forma proporcional a los que dispongan los de jornada completa. La jornada parcial comprenderá sábados, domingos, festivos y los días de libre disposición fijados en calendario para la jornada de lunes a viernes.</p></div>
+
+      <div class="article" id="u-art50"><div class="article-header"><span class="art-num unico">Art. 50</span><span class="art-title unico">Garantías sindicales — Libertad sindical</span></div>
+      <p>ESMASA reconoce y aplica la Ley Orgánica de Libertad Sindical en todo lo referido a los derechos sindicales. La libertad sindical comprende, entre otros: el derecho a afiliarse al sindicato de su elección, el derecho de los afiliados/as a elegir libremente a sus representantes dentro de cada sindicato, y el derecho a la actividad sindical.</p>
+      <p>Las organizaciones sindicales, en el ejercicio de la libertad sindical, tienen derecho, entre otros, al ejercicio de la actividad sindical en la empresa o fuera de ella, que comprenderá en todo caso el derecho a la negociación colectiva, al ejercicio del derecho de huelga, al planteamiento de conflictos individuales y colectivos y a la presentación de candidaturas para la elección de Comité de Empresa.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">Art. 51</span><span class="art-title unico">Representatividad sindical</span></div>
+      <p>La mayor representatividad sindical reconocida a determinados sindicatos les confiere una singular posición jurídica, a efectos tanto de participación institucional como de acción sindical. Tendrán la consideración de sindicatos más representativos a nivel estatal en el ámbito de la Administración Pública: a) Los que acrediten una especial audiencia expresada en la obtención, en dicho ámbito, del 10 % o más del total de delegados de los miembros de los Comités de Empresa y de los correspondientes Órganos de las Administraciones Públicas; b) Los sindicatos o entes sindicales, afiliados, federados o confederados a una organización sindical de ámbito estatal que tenga la consideración de más representativa.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">Art. 52</span><span class="art-title unico">Secciones sindicales</span></div>
+      <p>La Empresa respetará el Acuerdo sobre Condiciones y Garantías Sindicales firmado en fecha 5 de octubre de 1998 y las posteriores actualizaciones.</p></div>
+
+      <div class="article" id="u-art53"><div class="article-header"><span class="art-num unico">Art. 53</span><span class="art-title unico">Comité de empresa</span></div>
+      <p>El Comité de Empresa es el Órgano de representación de los trabajadores/as ante la Empresa de Servicios Municipales del Ayuntamiento de Alcorcón (ESMASA), en la defensa de los intereses generales y específicos de los trabajadores/as. En el marco de sus atribuciones, el Comité de Empresa recibirá todas las informaciones facilitadas por la Empresa a las Secciones Sindicales; podrán recabar asimismo las informaciones que estimen pertinentes en su ámbito de competencia.</p></div>
+
+      <div class="chapter-title unico">Capítulo XI — Seguridad y Salud del Trabajo</div>
+      <div class="article" id="u-art54"><div class="article-header"><span class="art-num unico">Art. 54</span><span class="art-title unico">Principios generales de seguridad y salud del trabajo</span></div>
+      <p>Es compromiso de las partes, en cumplimiento de lo previsto en la Ley 31/1995 de Prevención de Riesgos Laborales, fomentar cuantas medidas sean necesarias para establecer un adecuado nivel de protección de la salud de los trabajadores/as frente a los riesgos derivados de las condiciones de trabajo. Medidas de protección básicas:</p>
+      <ol>
+        <li><strong>Evaluación de Riesgos:</strong> La acción preventiva se planificará por el empresario a partir de la preceptiva evaluación inicial de riesgos, con carácter específico, teniendo en cuenta la naturaleza de la actividad y los posibles riesgos especiales.</li>
+        <li><strong>Planificación preventiva:</strong> A partir de los resultados de la evaluación, el empresario realizará la correspondiente planificación preventiva o adoptará las medidas correctoras necesarias.</li>
+        <li><strong>Información y Formación:</strong> La empresa queda obligada a facilitar al personal, antes de que comience a desempeñar cualquier puesto de trabajo, la formación e información acerca de los riesgos y peligros que en él puedan afectarle.</li>
+      </ol></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">Art. 55</span><span class="art-title unico">Equipos de trabajo, medios de protección y trabajo nocturno</span></div>
+      <p>Las empresas están obligadas a adoptar, en todas las fases de su actividad, las medidas de seguridad necesarias para evitar o disminuir los riesgos derivados del trabajo. Están obligadas a facilitar a los trabajadores/as los equipos de protección individual preceptivos, de conformidad con el RD 773/1997 sobre EPIs. La selección y revisión de estos EPIs será acordada entre la empresa y los delegados/as de prevención en reunión del comité de seguridad y salud en el trabajo. El servicio nocturno se realizará siempre en equipo o como mínimo por dos operarios.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">Art. 56</span><span class="art-title unico">Manipulación de cargas</span></div>
+      <p>El empresario debe adoptar las medidas técnicas y organizativas necesarias para evitar la manipulación manual de cargas que entrañen riesgo (especialmente riesgos dorsolumbares), conforme al RD 487/1997. Deberá proporcionar información y formación a los trabajadores sobre la forma correcta de manipular las cargas.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">Art. 57</span><span class="art-title unico">Consulta y participación de los trabajadores/as</span></div>
+      <p>Los trabajadores/as tienen derecho a ser consultados y participar en las gestiones relacionadas con la prevención de riesgos en el trabajo. Los Delegados de Prevención son los representantes de los trabajadores/as con funciones específicas en materia de prevención de riesgos laborales. El Comité de Seguridad y Salud es el órgano paritario y colegiado de participación; debe constituirse en empresas con 50 o más trabajadores.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">Art. 58</span><span class="art-title unico">Servicios de prevención</span></div>
+      <p>Los Servicios de Prevención pueden ser <strong>propios</strong> (obligatorio para empresas de más de 500 trabajadores, o de 250–500 si desarrollan actividades del Anexo I del RD 39/1997), <strong>ajenos</strong> (cuando la designación de trabajadores sea insuficiente) o <strong>mancomunados</strong> (entre empresas que desarrollen simultáneamente actividades en un mismo centro de trabajo). ESMASA, a los efectos del artículo 58 de este Convenio, se integrará en el Servicio de Prevención del Ayuntamiento de Alcorcón mediante la suscripción del correspondiente Convenio para llevarlo a cabo de forma mancomunada.</p></div>
+
+      <div class="article" id="u-art59"><div class="article-header"><span class="art-num unico">Art. 59</span><span class="art-title unico">Nuevas tecnologías</span></div>
+      <p>La Empresa se compromete a <strong>no presentar expediente de regulación de empleo</strong> alguno en solicitud de autorización para rescindir contratos de trabajo como consecuencia de la implantación de nuevas tecnologías.</p></div>
+
+      <div class="chapter-title unico" id="u-da">Disposiciones Adicionales</div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">D.G.</span><span class="art-title unico">Disposición General</span></div>
+      <p>La Corporación Municipal y los Grupos Políticos que la forman velarán por la estabilidad de la Empresa, garantizando en todo caso, la continuidad de la misma de manera permanente en el tiempo. <strong>ESMASA asume el compromiso de no privatizar ningún Servicio</strong> de los incluidos en el ámbito de aplicación de este Convenio.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">D.A. 1.ª</span><span class="art-title unico">Igualdad de oportunidades entre hombres y mujeres</span></div>
+      <p>Las partes afectadas por este convenio se comprometen a promover el principio de igualdad de oportunidades y no discriminación en las condiciones laborales por razones de sexo, estado civil, edad, raza, nacionalidad, condición social, ideas religiosas o políticas, afiliación o no a un sindicato, así como por razones de lengua, de conformidad a la Ley de Igualdad Efectiva entre Mujeres y Hombres (en vigor desde el 24 de marzo de 2007).</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">D.A. 2.ª</span><span class="art-title unico">Despido improcedente – Opción del trabajador</span></div>
+      <p>La Empresa no utilizará la fórmula de indemnización sustitutoria en el supuesto de despido que haya sido declarado improcedente por sentencia judicial firme. El trabajador, en caso de despido improcedente, podrá optar entre la readmisión o por el recibo de la correspondiente indemnización, en el plazo de cinco días hábiles desde que sea firme la resolución judicial. Esta norma no se aplicará a los trabajadores denominados de libre designación previstos en el artículo 14.1 de este Convenio.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">D.A. 3.ª</span><span class="art-title unico">Integración en el Servicio de Prevención del Ayuntamiento</span></div>
+      <p>ESMASA, a los efectos del artículo 58 de este Convenio y relativo a los servicios de prevención y seguridad en el trabajo, se integrará en el Servicio de Prevención del Ayuntamiento de Alcorcón mediante la suscripción del correspondiente Convenio para llevarlo a cabo de forma mancomunada. En tanto que es plenamente efectivo el servicio de prevención de riesgos laborales que tiene en formación el Ayuntamiento, los servicios de prevención de riesgos laborales serán contratados con una Empresa especializada.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">D.A. 4.ª</span><span class="art-title unico">Readmisión obligatoria</span></div>
+      <p>La Empresa de Servicios Municipales del Ayuntamiento de Alcorcón (ESMASA), optará obligatoriamente por la <strong>readmisión</strong> en los supuestos de despido objetivo o disciplinario de su personal, que sea declarado improcedente por sentencia judicial firme de la jurisdicción competente.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">D.A. 5.ª</span><span class="art-title unico">Plan de igualdad</span></div>
+      <p>Conforme a lo dispuesto en la Ley Orgánica 3/2007 de 22 de marzo para la igualdad efectiva de mujeres y hombres, por la Empresa se formulará un plan para la igualdad en un plazo de 6 meses a partir de la firma del presente Convenio.</p></div>
+
+      <div class="chapter-title unico" id="u-dt">Disposiciones Transitorias</div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">D.T. 1.ª</span><span class="art-title unico">Cantidades a percibir para servicios con convenios vencidos a 31/12/2007</span></div>
+      <p>Las cantidades a percibir por los trabajadores de los servicios que a 31 de diciembre de 2007 hayan visto cumplidos sus Convenios serán las pactadas en las tablas anexas. La diferencia salarial entre lo percibido durante el 2008 y lo que debieron percibir conforme a dichas tablas se abonará: el <strong>50 %</strong> junto con la nómina del mes de mayo de 2009, y el <strong>50 % restante</strong> junto con la nómina de septiembre de 2009.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">D.T. 2.ª</span><span class="art-title unico">Órgano paritario de transición</span></div>
+      <p>Se creará un órgano paritario, constituido por 10 representantes de la parte social (todas las secciones sindicales firmantes) en la proporción correspondiente a su representatividad, y representantes de la parte empresarial con votos de 10. Será el encargado de aprobar los calendarios pendientes a la firma de este Convenio para el 2009 y, en casos excepcionales, interpretar el mismo.</p></div>
+
+      <div class="article"><div class="article-header"><span class="art-num unico">D.T. 3.ª</span><span class="art-title unico">Servicios cuyos convenios hayan vencido a 31/12/2007</span></div>
+      <p>A los servicios cuyos Convenios hayan vencido a 31 de diciembre de 2007 únicamente, del presente Convenio, se le aplicará la Tabla económica anexa correspondiente al ejercicio 2008, excluido el resto de derechos y obligaciones fijadas en este Convenio, habiéndose aplicado los establecidos en sus Convenio prorrogados.</p></div>
+
+    </div><!-- /doc-body -->
+    <div class="doc-footer unico">Convenio Único ESMASA · Empresa de Servicios Municipales de Alcorcón, S.A. · Vigencia 2009-2012</div>
+  </div><!-- /doc-unico -->
+
+</div><!-- /main -->
+
+<script>
+/* ===== CONVENTION SWITCHING ===== */
+let currentConv = 'rsu';
+
+function switchConv(conv) {
+  currentConv = conv;
+  // Tabs
+  document.querySelectorAll('.conv-tab').forEach(t => t.classList.remove('active-rsu','active-unico'));
+  document.querySelectorAll('.conv-tab')[conv === 'rsu' ? 0 : 1].classList.add('active-' + conv);
+  // Docs
+  document.querySelectorAll('.conv-doc').forEach(d => d.classList.remove('active'));
+  document.getElementById('doc-' + conv).classList.add('active');
+  // TOC
+  document.querySelectorAll('.toc-conv').forEach(t => t.classList.remove('active'));
+  document.getElementById('toc-' + conv).classList.add('active');
+  // Clear search
+  searchInput.value = '';
+  clearMarks();
+  window.scrollTo(0, 0);
+}
+
+/* ===== TOC TOGGLE ===== */
+const tocToggle = document.getElementById('toc-toggle');
+const tocPanel  = document.getElementById('toc-panel');
+tocToggle.addEventListener('click', () => {
+  tocPanel.classList.toggle('open');
+  tocToggle.classList.toggle('active');
+});
+tocPanel.querySelectorAll('.toc-item').forEach(link => {
+  link.addEventListener('click', () => { if (window.innerWidth < 768) tocPanel.classList.remove('open'); });
+});
+
+/* ===== SEARCH ===== */
+const searchInput  = document.getElementById('search-input');
+const searchCount  = document.getElementById('search-count');
+const prevBtn      = document.getElementById('prev-btn');
+const nextBtn      = document.getElementById('next-btn');
+const clearSearchBtn = document.getElementById('clear-search-btn');
+
+let marks = [];
+let activeIndex = -1;
+
+function escapeRx(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+function getActiveContent() {
+  return document.getElementById('content-' + currentConv);
+}
+
+function clearMarks() {
+  marks.forEach(m => {
+    const p = m.parentNode;
+    if (p) { p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); }
+  });
+  marks = []; activeIndex = -1; searchCount.textContent = '';
+}
+
+function doSearch(query) {
+  clearMarks();
+  if (!query) return;
+  const container = getActiveContent();
+  const rx = new RegExp(escapeRx(query), 'gi');
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const p = node.parentElement;
+      if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.tagName === 'MARK') return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const textNodes = [];
+  let n;
+  while ((n = walker.nextNode())) textNodes.push(n);
+
+  textNodes.forEach(node => {
+    const text = node.textContent;
+    let match, lastIndex = 0;
+    const frag = document.createDocumentFragment();
+    rx.lastIndex = 0;
+    let found = false;
+    while ((match = rx.exec(text)) !== null) {
+      if (match.index > lastIndex) frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+      const mark = document.createElement('mark');
+      mark.className = 'search-hl';
+      mark.textContent = match[0];
+      frag.appendChild(mark);
+      marks.push(mark);
+      lastIndex = rx.lastIndex;
+      found = true;
+    }
+    if (found) {
+      if (lastIndex < text.length) frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+      node.parentNode.replaceChild(frag, node);
+    }
+  });
+
+  if (marks.length > 0) { activeIndex = 0; activate(0); }
+  else { searchCount.textContent = 'Sin resultados'; }
+}
+
+function activate(idx) {
+  marks.forEach(m => m.className = 'search-hl');
+  if (marks.length === 0) return;
+  activeIndex = (idx + marks.length) % marks.length;
+  marks[activeIndex].className = 'search-active';
+  marks[activeIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  searchCount.textContent = `${activeIndex + 1} / ${marks.length}`;
+}
+
+let searchTimer;
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => doSearch(searchInput.value.trim()), 250);
+});
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { if (e.shiftKey) activate(activeIndex - 1); else activate(activeIndex + 1); }
+  if (e.key === 'Escape') clearSearchBtn.click();
+});
+nextBtn.addEventListener('click', () => activate(activeIndex + 1));
+prevBtn.addEventListener('click', () => activate(activeIndex - 1));
+clearSearchBtn.addEventListener('click', () => { searchInput.value = ''; clearMarks(); });
+
+/* ===== HIGHLIGHT ===== */
+let hlMode = false;
+let hlColor = 'yellow';
+
+const hlModeBtn = document.getElementById('hl-mode-btn');
+const dots = document.querySelectorAll('.color-dot');
+const clearHlBtn = document.getElementById('clear-hl-btn');
+
+hlModeBtn.addEventListener('click', () => {
+  hlMode = !hlMode;
+  hlModeBtn.classList.toggle('active', hlMode);
+  document.body.classList.toggle('hl-mode', hlMode);
+  hlModeBtn.textContent = hlMode ? '✅ Subrayando…' : '✍ Modo';
+});
+dots.forEach(dot => {
+  dot.addEventListener('click', () => {
+    dots.forEach(d => d.classList.remove('selected'));
+    dot.classList.add('selected');
+    hlColor = dot.dataset.color;
+    if (!hlMode) hlModeBtn.click();
+  });
+});
+
+document.addEventListener('mouseup', () => {
+  if (!hlMode) return;
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+  const range = sel.getRangeAt(0);
+  const container = getActiveContent();
+  if (!container.contains(range.commonAncestorContainer)) return;
+  try {
+    const span = document.createElement('span');
+    span.className = `hl-${hlColor}`;
+    span.dataset.highlight = '1';
+    range.surroundContents(span);
+  } catch(e) {
+    try {
+      const frag = range.extractContents();
+      const span = document.createElement('span');
+      span.className = `hl-${hlColor}`;
+      span.dataset.highlight = '1';
+      span.appendChild(frag);
+      range.insertNode(span);
+    } catch(e2) {}
+  }
+  sel.removeAllRanges();
+});
+
+clearHlBtn.addEventListener('click', () => {
+  const container = getActiveContent();
+  container.querySelectorAll('[data-highlight]').forEach(span => {
+    const p = span.parentNode;
+    while (span.firstChild) p.insertBefore(span.firstChild, span);
+    p.removeChild(span);
+    p.normalize();
+  });
+});
+
+document.addEventListener('dblclick', e => {
+  const span = e.target.closest('[data-highlight]');
+  if (!span) return;
+  const p = span.parentNode;
+  while (span.firstChild) p.insertBefore(span.firstChild, span);
+  p.removeChild(span);
+  p.normalize();
+});
+</script>
+</body>
+</html>
